@@ -16,6 +16,7 @@
   - [Requirements](#requirements)
   - [Installation](#installation)
     - [Updating the gateway software](#updating-the-gateway-software)
+    - [Upgrading an older gateway to version 2 (GatewayMigrate.bat)](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat)
   - [Connectivity Test](#connectivity-test)
   - [Measurements](#measurements)
   - [1. How to run a measurement with GUI](#1-how-to-run-a-measurement-with-gui)
@@ -44,7 +45,7 @@
 
 | File / Folder | Description |
 |---|---|
-| `ForcebitSW.zip` | The complete Forcebit software package. Extract this to your PC to install the measurement application, GUI, BAT scripts, Python (with PyForcebit environment), Matlab utilities, the [Wi-Fi power fix](#wifi-power-fix) scripts (`wifi setup`) and the network route scripts for a secondary gateway (`router setup`, see [Preparing your PC](#preparing-your-pc-one-time-only)). |
+| `ForcebitSW.zip` | The complete Forcebit software package. Extract this to your PC to install the measurement application, GUI, BAT scripts, Python (with PyForcebit environment), Matlab utilities, the gateway scripts `UpdateGateway.bat` and [`GatewayMigrate.bat`](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat), the [Wi-Fi power fix](#wifi-power-fix) scripts (`wifi setup`) and the network route scripts for a secondary gateway (`router setup`, see [Preparing your PC](#preparing-your-pc-one-time-only)). |
 | `Forcebit_Sensor_User_Manual_and_Safety_Regulations.pdf` | Official PDF document covering hardware safety regulations, sensor handling guidelines, and product specifications for the Forcebit sensor family. |
 | `README.md` | This file. A step-by-step software user manual explaining installation, GUI usage, BAT file usage, and Python/Matlab scripting integration. |
 | `README_figures/` | Folder of screenshots and diagrams referenced throughout this manual. |
@@ -119,6 +120,15 @@ A sensor has 3 modes:
 
 **Important Note:** Sensors consume ~20x more power in connected mode than in standby mode.
 Always disconnect sensors when not in use.
+To protect their battery, the gateway disconnects its sensors by itself when they are not used for 1 hour, see [Idle sensors are disconnected after 1 hour](#idle-disconnect).
+
+<a id="idle-disconnect"></a>
+**Idle sensors are disconnected after 1 hour.** When connected sensors are not used for 1 hour (no measurement and no command from the PC), the gateway disconnects them and they return to standby mode.
+
+* The status checks that the GUI sends in the background do not count as use, so an open GUI does not keep the sensors awake.
+* The timer starts again at the end of every run, and a running measurement is never interrupted.
+* With two gateways, the sensors of both gateways are disconnected.
+* The GUI tells you that the sensors were disconnected after 1 hour without use, instead of reporting a lost connection. On the `Measure` tab, the plotted results stay on screen and only the status bar informs you, so you can reconnect the sensors before your next measurement.
 
 The sampling frequency and the number of channels depend on the sensor type:
 
@@ -147,7 +157,7 @@ Your PC only displays the live data and receives the finished results.
 
 **Processing on the gateway.** The gateway converts the raw sensor data into physical units, applies the filters and estimates the angle, velocity and acceleration of Accbits, Telbits and Forcebits.
 After the run, a smoothing filter refines the angle, velocity and acceleration estimates.
-The processing is optimised so that up to 48 kHz per gateway is processed and sent to your PC in quasi real time.
+The processing is optimized so that up to 48 kHz per gateway is processed and sent to your PC in quasi real time.
 
 **Every run is recorded on the gateway.** During a measurement, the gateway writes the results of every sensor to a run folder on its own storage, under the run name you chose.
 The live data that your PC receives over Wi-Fi is only used for displaying.
@@ -202,12 +212,16 @@ This software is developed to perform wireless measurements with Forcebit sensor
 It is tested on Windows 10 and 11 operating systems.
 The software is provided for free of charge for Forcebit customers.
 
+This version only works with gateways that have the version 2 gateway software and firmware.
+Gateways delivered before version 2.0.0 cannot be updated with `UpdateGateway.bat`: upgrade them once with `GatewayMigrate.bat` first, see [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat).
+
 ## Requirements
 
 * Operating system: Windows10 or higher.
 * Memory: 1.2 GB free space at your hard drive.
 * Processor: Minimum 2 core CPU with 2.0GHz or higher
 * RAM: 4GB or higher
+* For `GatewayMigrate.bat` only: the Windows optional feature `OpenSSH Client`, which is installed by default on Windows 10 and 11.
 
 ## Installation
 
@@ -224,6 +238,49 @@ When we release a new version of the gateway software, you can install it yourse
 3. Wait until the console window reports that the update is complete, then press any key.
 
 With two gateways, update each gateway separately by connecting to its own Wi-Fi.
+
+Update your gateways every time you install a new version of the Forcebit software, since some features and fixes run on the gateway (e.g. the [idle disconnect](#idle-disconnect) of version 2.0.1).
+`UpdateGateway.bat` only replaces the gateway software. It cannot update a gateway that was delivered before version 2.0.0; such a gateway has to be upgraded once with `GatewayMigrate.bat`, see below.
+
+### Upgrading an older gateway to version 2 (GatewayMigrate.bat)
+
+Gateways delivered before version 2.0.0 lack the packages and services that version 2 needs, e.g. the PTP time synchronization for [measuring with two gateways](#measuring-with-multiple-gateways).
+You do not have to send these gateways back to us: `GatewayMigrate.bat` brings a gateway to the version 2 state in one go.
+It installs the missing packages, the PTP time synchronization, the timestamping service and the latest gateway software.
+`UpdateGateway.bat` stays the quick update of the gateway software only.
+
+**Before you start:**
+
+* The migration needs files that are not part of the `ForcebitSW.zip` download. Please [contact us](https://www.forcebit.eu/contact) and we will send you the files for the `[installation_path]\migration` folder.
+* Your PC needs the Windows optional feature `OpenSSH Client`, which is installed by default on Windows 10 and 11.
+* Decide the PTP role of the gateway: the gateway your PC connects to over Wi-Fi in a two-gateway measurement is the **master**, the other one the **slave**, see [Gateway roles](#gateway-roles). A gateway that you only use on its own can be a master.
+
+**Step 1 - Create the gateway file (once per gateway).**
+If you did not receive a version 2 gateway file for this gateway, create it yourself:
+
+1. Double-click `CreateGatewayFile.bat` in `[installation_path]\migration`. A console window (black screen) opens.
+2. Enter the gateway number from the sticker on the gateway, e.g. `100007` (or `7`).
+3. Enter the PTP role: `master` or `slave`.
+4. For a slave, enter which slave it is: `1` for the first slave gateway, `2` for the second, and so on.
+
+The file is saved as `[installation_path]\SensorAndGatewayFiles\Gateway[nr].txt`, e.g. `Gateway00007.txt`.
+If a file of that gateway already exists, you are asked whether to replace it; a Wi-Fi MAC address already stored in it is kept.
+The Wi-Fi MACaddress row of a new file is a placeholder that `GatewayMigrate.bat` fills in, in Step 2.
+
+**Step 2 - Migrate the gateway.**
+
+1. Power the gateway, see [powering the gateway](#powering-the-gateway-figure), and connect your PC to its `forcebit[ID]-gw` Wi-Fi.
+2. Plug the Ethernet port of the gateway into a router with internet access. The gateway downloads the missing packages via internet through Ethernet.
+3. Double-click `GatewayMigrate.bat` in `[installation_path]`.
+
+The gateway is recognized automatically from its Wi-Fi name, and its gateway file in `[installation_path]\SensorAndGatewayFiles` is completed with its Wi-Fi MAC address, which the GUI needs to connect to the gateway automatically.
+The console window reports the progress. The migration might take more than 10 minutes.
+When it reports `Migration complete`, the gateway reboots: press any key, and reconnect your PC to the gateway Wi-Fi after about a minute.
+
+It is safe to run the migration again on the same gateway, for example after an interrupted run.
+If it reports `MIGRATION FAILED`, check that your PC is still on the gateway Wi-Fi and the router has internet access, and run it again. If it keeps failing, contact us with the output of the console window.
+
+With two gateways, migrate each gateway separately, each with its own gateway file and role, and connect your PC to its own Wi-Fi.
 
 ## Connectivity Test
 
@@ -433,8 +490,7 @@ You can start another measurement by pressing the `Start` button again.
    <a id="reading-the-results-of-a-multiple-gateway-run"></a>
    **Results of a two-gateway run.** The results of all sensors of both gateways are written to the same measurement folder, one file per sensor.
    All files share an absolute time base: the `unixtime` dataset in `.h5` files (next to the usual `time` dataset) and the `UNIXtime` column in `.csv` files (the last column).
-   In a streamed run, the usual `time` column of all sensors starts at the start of the sensor that started last, so it can be used to line up the sensors of both gateways.
-   In a run copied from the [Retrieval](#16-retrieval) page, `time` counts from the first sample of each sensor; use `unixtime` / `UNIXtime` there.
+   The usual `time` column of all sensors starts at the start of the sensor that started last, so it can be used to line up the sensors of both gateways. This holds for a streamed run and for a run copied from the [Retrieval](#16-retrieval) page.
    `unixtime` / `UNIXtime` is the absolute UTC time in seconds (UNIX time), common to both gateways. Use it whenever you compare or merge the data of sensors on different gateways.
 
    The figure below shows the time synchronized result of such a run. Two Dots were mounted side by side and excited by the same vibration: `Dot500016` connected to `Gateway00016` and `Dot500017` connected to `Gateway00017`. The two curves lie on top of each other, although the sensors were measured by different gateways.
@@ -449,14 +505,20 @@ You can start another measurement by pressing the `Start` button again.
 
 13. If you want to change the measurement settings, you can go back to the `Settings` tab by pressing the `Previous` button. If you want to change the connected sensors, you can go back to the `Connect` tab by pressing the `Previous` button twice.
 
-14. If you are done with your measurements, you can close the Measurement Window with pressing the `X` button on the top right. Then it will ask you 3 options, 1. Go to Main Menu, 2. Exit and 3. Cancel. If you want to exit the software, you can press the `Exit` button. This will disconnect the sensors and gateway and close the software. If you want to do a calibration, you can press the `Go to Main Menu` button. This will disconnect the sensors and gateway and bring you to the main menu.
+14. If you are done with your measurements, you can close the Measurement Window with pressing the `X` button on the top right. Then it will ask you 3 options, 1. Go to Main Menu, 2. Exit and 3. Cancel. If you want to exit the software, you can press the `Exit` button. You are then asked `Do you want to disconnect the sensors before exiting?`:
+   * `Yes` disconnects the sensors and the gateway and closes the software.
+   * `No` (default) closes the software and keeps the sensors connected to the gateway, for example when a gateway should keep logging after you close the GUI. The gateway disconnects them itself after 1 hour without a measurement, see [Idle sensors are disconnected after 1 hour](#idle-disconnect).
+   * `Cancel` keeps the software open.
+
+   If a gateway is still measuring, for example after [Stop streaming](#15-measuring-without-the-pc-stop-streaming), its sensors always stay connected and you are not asked.
+   If you want to do a calibration, you can press the `Go to Main Menu` button. This will disconnect the sensors and gateway and bring you to the main menu.
 With two gateways, the sensors and both gateways are disconnected in the correct order. Wait until the software reports that everything is disconnected before you power the gateways off.
 
 ![Exit or Return dialog asking whether to go back to the Main Menu or quit, with Main Menu, Exit and Cancel buttons](./README_figures/exit_return.jpg)
 
 **If a gateway or sensor disconnects:**
 
-* If your PC loses the Wi-Fi connection to the gateway during a run, the gateway keeps measuring and recording the run. With two gateways, your PC also loses the secondary gateway, because it reaches it through the primary one, but both gateways keep measuring. Retrieve the run from the [Retrieval](#16-retrieval) page after it has ended; with two gateways, add the secondary gateway there and both parts are retrieved together, see [Two-gateway runs](#retrieving-two-gateway-runs).
+* If your PC loses the Wi-Fi connection to the gateway during a run, the gateway keeps measuring and recording the run. With two gateways, your PC also loses the secondary gateway, because it reaches it through the primary one, but both gateways keep measuring. Retrieve the run from the [Retrieval](#16-retrieval) page after it has ended; with two gateways, the primary gateway connects the secondary gateway there by itself and both parts are retrieved together, see [Two-gateway runs](#retrieving-two-gateway-runs).
 * If the secondary gateway loses its connection during a run, the primary gateway and its sensors continue the measurement.
 * If a sensor disconnects while you are connecting or preparing a run, the GUI returns to the `Connect` tab of that sensor's gateway. If it was a sensor of the primary gateway, the secondary gateway is removed too, so that you can reconnect both in order.
 * If a sensor disconnects during a run, the other sensors keep measuring and are time-synchronized as usual. The data of the disconnected sensor up to the disconnection is kept. If it is too corrupted to be time-synchronized, its file is kept without UTC time.
@@ -484,7 +546,7 @@ The slave gateway can also be used on its own: connect your PC to its Wi-Fi and 
 2. Right-click `AddForcebitRoute.bat` and choose **Run as administrator**.
 3. Confirm the Windows security prompt. The script reports which network adapters it configured and waits for a key press.
 
-If you skip this step, the GUI warns you with `Gateway Network Route Missing` when you press `Add Gateway`; you can continue, but the secondary gateway will most likely fail to connect.
+If you skip this step, the GUI warns you with `Gateway Network Route Missing` when you press `Add Gateway`; you can continue, but the secondary gateway will most likely fail to connect. On the Retrieval page, the status bar asks you to run `AddForcebitRoute.bat` when the secondary gateway cannot be reached.
 To undo the change, for example before returning a laptop, run `RemoveForcebitRoute.bat` from the same folder, also as administrator.
 The route is only needed for the secondary gateway; measuring with a single gateway works without it.
 
@@ -503,6 +565,7 @@ Every time you re-mount the sensor, or move it to another shaft, you have to cal
 The steps for calibration are similar to the measurement until the `Calibrate` Tab (steps 1-9). The differences are explained below:
 
 * You can select only one Accbit or Telbit for calibration at a time.
+* The Calibration Window always uses a single figure.
 * In the `Settings` tab, you can only set frequency, acceleration range, signal power and `Smoothing`. The signals to be measured are fixed for calibration: the four channels `C1` to `C4` of the sensor.
 * It is advised to set the frequency and acceleration range as high as possible (8kHz and 16g) for better calibration results.
 * How the calibration results are stored is set with the `Advanced` button in the `Settings` tab, next to the data folder, see [1.4 Advanced Settings](#14-advanced-settings).
@@ -654,14 +717,21 @@ The bar above the list shows how much of the storage that the gateway keeps for 
 
 4. Select the runs you want to copy by pressing `Click to Select` next to them; the button turns green and reads `Selected`. Press it again to deselect the run. Choose the `Data Folder` the runs are copied to (default `[installation_path]\data`).
 5. Press `Retrieve`. A progress bar appears below the list, and the status bar shows which run is copied from which gateway to which folder. When it is done, the status bar shows how many runs were retrieved and where. If a folder with the same run name already exists, the copy gets a `_1`, `_2`, ... suffix.
+A retrieved run is processed the same way as the results of a live measurement:
+   * the `time` column of every sensor starts at the common start of the run, so the sensors (also of both gateways) line up,
+   * the output format of the [Advanced Settings](#14-advanced-settings) is applied: CSV files are written if you selected `CSV (.csv)`, and the `.h5` files are removed if you did not select `HDF5 (.h5)`. The `.h5` files are always kept when a CSV file could not be written.
+
+   If a retrieved run has a problem, for example a missing part of a two-gateway run or a sensor file without UTC time, a `Some retrieved runs have a problem` message lists it after the copy.
 6. To make space, select the runs and press `Delete`, and confirm the question. The runs are deleted from the gateway permanently, so retrieve them first if you still need them.
 
 <a id="retrieving-two-gateway-runs"></a>
 **Two-gateway runs.** Each gateway stores the results of its own sensors under the same run name. The Retrieval page puts the two parts back together for you:
 
 1. Connect the primary gateway as in steps 1 and 2.
-2. Press `Add Gateway`. The primary gateway looks for the secondary gateway on its Ethernet cable and connects it, as in the Measurement Window. You do not have to change the Wi-Fi of your PC.
-If your PC does not have the Forcebit network route yet, the `Gateway Network Route Missing` warning appears, see [Preparing your PC](#preparing-your-pc-one-time-only).
+2. When the primary gateway is a PTP master, it looks for the secondary gateway on its Ethernet cable by itself, and the status bar shows `Gateway connected. Looking for a secondary gateway on its Ethernet...`. You do not have to press a button or change the Wi-Fi of your PC.
+   * When the secondary gateway is connected, the status bar shows `Secondary Gateway[nr] connected. Press Load Results: ...`.
+   * When there is no secondary gateway on the Ethernet cable, the status bar shows `Gateway connected. Press Load Results.` and only the primary gateway is used.
+   * When the secondary gateway is found but cannot be connected, the status bar tells you so in red, and only the primary gateway's part of the runs can be retrieved. If your PC does not have the Forcebit network route yet, the message asks you to run `router setup\AddForcebitRoute.bat` as administrator, see [Preparing your PC](#preparing-your-pc-one-time-only). After fixing the problem, connect the primary gateway again.
 3. Press `Load Results` on the primary gateway's page. The `Gateways` column shows which gateways hold a part of each run, and the `Sensors` column lists the sensors of both gateways.
 In the example below, `dots_cantilever` was measured with `Dot500016` on `Gateway 100016` and `Dot500017` on `Gateway 100017`, and is selected.
 
@@ -675,7 +745,6 @@ In the example below, `dots_cantilever` was measured with `Dot500016` on `Gatewa
 
 ![Delete Runs question asking to delete 1 run from Gateway 100016 and Gateway 100017, with Yes and No buttons](./README_figures/DeletingMeasurement.png)
 
-Press `Remove Gateway` to disconnect the secondary gateway; `Retrieve` and `Delete` then reach the primary gateway only.
 The secondary gateway's own page lists the runs stored on that gateway, and retrieves and deletes them from that gateway only.
 
 **Notes:**
@@ -1181,6 +1250,40 @@ Please make sure that the path you extracted does not include special characters
 3. If the window still closes, open a command prompt in `[installation_path]`, run `ForcebitApp.bat` from there, read the error message that stays on the screen and contact us with that information.
 
 </details>
+
+<details>
+<summary><b>Q:</b> My gateway was delivered before version 2.0.0. Can I use it with this version?</summary>
+
+**Answer:** Yes, after a one-time upgrade with `GatewayMigrate.bat`. `UpdateGateway.bat` cannot do this, because it only replaces the gateway software, while version 2 also needs new packages and services on the gateway.
+
+**Steps:**
+1. Contact us for the files of the `[installation_path]\migration` folder.
+2. Create the gateway file with `migration\CreateGatewayFile.bat`, if you did not receive a version 2 gateway file.
+3. Connect your PC to the gateway Wi-Fi, plug the gateway's Ethernet port into a router with internet access and double-click `GatewayMigrate.bat`.
+
+**See also:** [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat)
+
+</details>
+
+<details>
+<summary><b>Q:</b> <code>GatewayMigrate.bat</code> stops with an error.</summary>
+
+**Answer:** The console window names the step that failed.
+
+| Message | What to do |
+|---|---|
+| `ssh.exe not found` | Enable the Windows optional feature `OpenSSH Client` (Settings → Apps → Optional features) |
+| `SSH key not found` | The `migration` folder is incomplete. Copy the files we sent you into `[installation_path]\migration` |
+| `could not prepare the gateway` | Your PC is not on the gateway Wi-Fi. Reconnect to `forcebit[ID]-gw` and run it again |
+| `Gateway[nr].txt not found in SensorAndGatewayFiles` | Create the gateway file with `migration\CreateGatewayFile.bat` |
+| `outdated gateway file` or `no PTP role row` | Replace the gateway file with one made by `migration\CreateGatewayFile.bat` |
+| `MIGRATION FAILED` | Check that the gateway's Ethernet port is plugged into a router with internet access, and run it again |
+
+It is safe to run the migration again on the same gateway. If it keeps failing, contact us with the output of the console window.
+
+**See also:** [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat)
+
+</details>
 ### Gateway and Sensor Connection
 
 <details>
@@ -1261,7 +1364,7 @@ Please make sure that the path you extracted does not include special characters
 **Steps:**
 1. Reconnect your PC to the `forcebit[ID]-gw` Wi-Fi of the primary gateway.
 2. Wait until the run has ended. If you open the Measurement Window or the Retrieval page while it is still running, the status bar tells you until when.
-3. Retrieve the run from the [Retrieval](#16-retrieval) page. With two gateways, press `Add Gateway` there first, so that both parts of the run are retrieved together.
+3. Retrieve the run from the [Retrieval](#16-retrieval) page. With two gateways, the primary gateway connects the secondary gateway there by itself, so that both parts of the run are retrieved together.
 
 **See also:** [Data processing and storage on the gateway](#data-processing-and-storage-on-the-gateway)
 
@@ -1284,13 +1387,26 @@ Please make sure that the path you extracted does not include special characters
 <details>
 <summary><b>Q:</b> The <code>Add Gateway</code> and <code>Remove Gateway</code> buttons are not shown.</summary>
 
-**Answer:** The buttons are hidden when your primary gateway is a PTP slave gateway, both on the `Connect` tab and on the Retrieval page. On the `Connect` tab they are also hidden when there is only one gateway file in `[installation_path]\SensorAndGatewayFiles`. A slave gateway can be used on its own, but it cannot reach another gateway.
+**Answer:** The buttons are hidden when your primary gateway is a PTP slave gateway. They are also hidden when there is only one gateway file in `[installation_path]\SensorAndGatewayFiles`. A slave gateway can be used on its own, but it cannot reach another gateway.
 
 **Steps:**
 1. Connect your PC to the Wi-Fi of the master gateway instead, and use the slave gateway as the secondary gateway.
 2. Make sure the gateway files of both gateways are in `[installation_path]\SensorAndGatewayFiles`.
 
 **See also:** [Gateway roles](#gateway-roles)
+
+</details>
+
+<details>
+<summary><b>Q:</b> I get <code>Sensor(s) [...] were not used for 1 hour, so the gateway disconnected them</code>.</summary>
+
+**Answer:** This is not a fault. When connected sensors are not used for 1 hour (no measurement and no command from the PC), the gateway disconnects them to save their battery. An open GUI does not count as use. With two gateways, the sensors of both gateways are disconnected.
+
+**Steps:**
+1. Press `Scan` and `Connect` again before your next measurement.
+2. If you were on the `Measure` tab, your plotted results stay on screen; only the status bar tells you that the sensors were disconnected.
+
+**See also:** [Idle sensors are disconnected after 1 hour](#idle-disconnect)
 
 </details>
 
@@ -1304,7 +1420,7 @@ Please make sure that the path you extracted does not include special characters
 2. Check that the gateway file of the secondary gateway is in `[installation_path]\SensorAndGatewayFiles`, or drop it on the `Drop Secondary Gateway File Here` area.
 3. Check that the Forcebit network route is installed, see [Preparing your PC](#preparing-your-pc-one-time-only). Without it, the GUI warns `Gateway Network Route Missing`.
 
-On the Retrieval page, the secondary gateway can only be found through the Ethernet cable; you cannot drop its gateway file there. If it is not found, the status bar shows `The secondary gateway could not be connected. Please check its Ethernet cable and retry.` Check steps 1 and 3, then press `Add Gateway` again.
+On the Retrieval page, there is no `Add Gateway` button: a master gateway looks for the secondary gateway on its Ethernet cable by itself as soon as it is connected, and you cannot drop the secondary gateway file there. If it is found but cannot be connected, the status bar shows `The secondary gateway could not be connected: only the master's part of the runs can be retrieved. ...`, or, without the network route, asks you to run `router setup\AddForcebitRoute.bat` as administrator. Check steps 1 and 3, then connect the primary gateway again.
 
 **See also:** [1.1 Measurement](#11-measurement), [1.6 Retrieval](#retrieving-two-gateway-runs)
 
@@ -1417,9 +1533,11 @@ If it takes much longer than usual, one of the sensors may have lost its connect
 **Answer:** A sensor consumes about 20x more power in connected mode than in standby mode. Sensors that stay connected while you prepare the next test drain their battery even though nothing is being measured.
 
 **Steps:**
-1. Press `Disconnect` whenever you are not measuring for a while.
+1. Press `Disconnect` whenever you are not measuring for a while, or answer `Yes` to `Do you want to disconnect the sensors before exiting?` when you close the software.
 2. Lower `txPower` if the sensors are close to the gateway.
 3. Charge the sensors between test campaigns.
+
+Sensors that are left connected are disconnected by the gateway after 1 hour without use, so they do not drain their battery for longer than that, see [Idle sensors are disconnected after 1 hour](#idle-disconnect). Make sure your gateway software is up to date, see [Updating the gateway software](#updating-the-gateway-software).
 
 **See also:** [General info](#general-info)
 
@@ -1613,7 +1731,7 @@ A comma cannot be used as delimiter and as decimal separator at the same time, s
 | Possible cause | What to do |
 |---|---|
 | The gateway is still measuring the run | Wait until the time shown in the status bar, then press `Load Results` again |
-| The run is only on the secondary gateway, or its part there is missing from the primary gateway's list | Press `Add Gateway` and check the secondary gateway's page. A secondary gateway that is still measuring or does not answer is left out of the primary gateway's list |
+| The run is only on the secondary gateway, or its part there is missing from the primary gateway's list | Check that the status bar reported the secondary gateway as connected, then check the secondary gateway's page. If it was not connected, check its Ethernet cable and connect the primary gateway again. A secondary gateway that is still measuring or does not answer is left out of the primary gateway's list |
 | One of the sensors could not be time-synchronized, e.g. because it disconnected early in the run | Contact us at [info@forcebit.eu](mailto:info@forcebit.eu) with the run name |
 | The run was deleted to make room for newer runs | Retrieve your runs regularly, see [Storage](#data-processing-and-storage-on-the-gateway) |
 
@@ -1645,12 +1763,28 @@ A comma cannot be used as delimiter and as decimal separator at the same time, s
 </details>
 
 <details>
+<summary><b>Q:</b> Retrieval reports <code>Some retrieved runs have a problem</code>.</summary>
+
+**Answer:** The run was copied, but it could not be processed completely like a live run. The message names the run and the problem:
+
+| Problem | Meaning |
+|---|---|
+| `[file] has no synchronized time: its time column is left unchanged.` | That sensor could not be time-synchronized, e.g. because it disconnected early in the run. Its `time` column counts from its own first sample |
+| `CSV export failed` or `no CSV written for [file]` | The CSV files could not be written. The `.h5` files are kept, so no data is lost |
+| `neither H5 nor CSV is selected in Advanced Settings` | Select at least one output format in the [Advanced Settings](#14-advanced-settings). The `.h5` files are kept |
+| `[file] could not be updated` or `could not be removed` | Another program, e.g. a virus scanner or an open Matlab session, held the file. Close it and retrieve the run again |
+
+**See also:** [1.6 Retrieval](#16-retrieval)
+
+</details>
+
+<details>
 <summary><b>Q:</b> I get a <code>Gateway storage</code> warning when I press <code>Start</code>.</summary>
 
 **Answer:** The run does not fit in the storage that the gateway keeps for runs. The warning tells you how long the gateway can record at these settings, or how many old runs will be deleted to make room.
 
 **Steps:**
-1. Press `Cancel` and retrieve the runs you still need from the [Retrieval](#16-retrieval) page, then delete them there. The warning names the gateway that is short of space; for a two-gateway setup, press `Add Gateway` on the Retrieval page first, so that `Delete` frees the space on both gateways.
+1. Press `Cancel` and retrieve the runs you still need from the [Retrieval](#16-retrieval) page, then delete them there. The warning names the gateway that is short of space; for a two-gateway setup, wait until the Retrieval page has connected the secondary gateway, so that `Delete` frees the space on both gateways.
 2. Or shorten the measurement, or lower the sampling rate or the number of signals.
 3. Or press `Start anyway`. If the gateway runs out of space, it stops recording at that point, while streaming to your PC continues.
 

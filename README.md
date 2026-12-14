@@ -12,6 +12,7 @@
     - [Accbit](#accbit)
     - [Telbit](#telbit)
     - [Forcebit](#forcebit)
+    - [Thermobit](#thermobit)
   - [Disclaimer](#disclaimer)
   - [Requirements](#requirements)
   - [Installation](#installation)
@@ -88,7 +89,7 @@ Recommended if you received a gateway with automatic updating capabilities.
 
 This is the user manual for performing wireless measurements using Forcebit products.
 This manual is tailored for installation and usage of the software on Windows operating system (Win10 or higher).
-In order to use the software, you need at least one Forcebit gateway and one or more Forcebit sensors (Dot, Accbit, Telbit or Forcebit).
+In order to use the software, you need at least one Forcebit gateway and one or more Forcebit sensors (Dot, Accbit, Telbit, Forcebit or Thermobit).
 With two gateways you can run one time-synchronized measurement with more sensors, see [Measuring with two gateways](#measuring-with-multiple-gateways).
 Make sure your laptop is not in power save mode, as it may cause connection issues or problems with displaying.
 If you measure on battery power, also apply the [Wi-Fi power fix](#wifi-power-fix).
@@ -112,6 +113,17 @@ A gateway has 2 modes:
 While a gateway is in sampling mode, it keeps measuring and recording even if the computer disconnects, see [Data processing and storage on the gateway](#data-processing-and-storage-on-the-gateway).
 
 Each sensor has a unique ID, which is written on the sensor box and also on the sensor itself.
+The first digit of the ID tells the sensor type, and the sensor file is named after the type and the ID, e.g. `Telbit300002.txt`:
+
+| Sensor | Sensor ID | Example sensor file |
+|---|---|---|
+| Forcebit | 2xxxxx | `Forcebit200009.txt` |
+| Telbit | 3xxxxx | `Telbit300009.txt` |
+| Accbit | 4xxxxx | `Accbit400005.txt` |
+| Dot | 5000xx | `Dot500001.txt` |
+| Dot with gyroscope | 5100xx | `Dot510001.txt` |
+| Thermobit | 6xxxxx | `Thermobit600001.txt` |
+
 A sensor has 3 modes: 
 
 1. standby mode: the sensor is only advertising its presence to the nearby gateways. 
@@ -133,14 +145,17 @@ To protect their battery, the gateway disconnects its sensors by itself when the
 The sampling frequency and the number of channels depend on the sensor type:
 
 * A Dot sensor has 3 channels (Ax, Ay, Az) and can sample up to 16 kHz per channel.
+* A Dot with gyroscope (5100xx) also has 3 gyroscope channels (Gx, Gy, Gz) for the angular velocity in deg/s. Its acceleration range goes from 4 g to 32 g and its gyroscope range from 62 to 4000 deg/s. At 16 kHz, at most 3 of its 6 channels can be sampled together.
 * An Accbit sensor has 4 channels (C1, C2, C3, C4), outputs 3 signals (angle, velocity and acceleration) and can sample up to 8 kHz per channel.
 * A Telbit sensor has 5 channels (V1, V2, V3, V4, V5) and can sample up to 4 kHz per channel with ADC signals, and up to 8 kHz per channel without ADC signals.
+* A Thermobit sensor has 6 thermocouple channels (Temp1 to Temp6) and a cold-junction channel (Tempcold), and can sample from 8 Hz up to 1024 Hz per channel.
 
 | Sensor  | Max Sampling Frequency |
 |---------|-------------------------|
 | Dot     | &lt;= 16 kHz |
 | Accbit  | &lt;= 8 kHz |
 | Telbit  | &lt;= 4 kHz (ADC), &lt;= 8 kHz (non-ADC) |
+| Thermobit | 8 Hz to 1024 Hz |
 | Aggregate | &lt;= 48 kHz per gateway |
 
 A gateway can connect up to 6 sensors at the same time.
@@ -180,6 +195,7 @@ The time between the sensors and between the gateways is synchronized by the gat
 * You can see the used storage and delete runs yourself on the [Retrieval](#16-retrieval) page. (Recommended)
 
 **One file per sensor.** All configuration of a sensor is stored in its sensor file in `[installation_path]\SensorAndGatewayFiles`, e.g. `Telbit300002.txt` or `Accbit400001.txt`: the calibration constants and smoothing level, the ADC gains and offsets, the numerical gains and offsets from nulling, and the filter cut-off frequencies.
+For a Thermobit, e.g. `Thermobit600001.txt`, it holds the gain and the temperature tables of its thermocouples, see [Thermobit settings](#thermobit-settings).
 The software sends this file to the gateway when the sensor is set up, so the gateway always measures with your latest settings.
 The same information is also written into the `.h5` and `.csv` result files of every sensor.
 To send the calibration of a sensor for support or analysis, send its sensor file.
@@ -205,6 +221,12 @@ You can find more information and technical specifications of the Telbit sensor 
 
 The Forcebit is a wireless, multi-axial telemetry system for measuring shaft torque, bending moments and forces, along with shaft angle, angular velocity and angular acceleration.
 You can find more information and technical specifications of the Forcebit sensor on [https://forcebit.eu/products/forcebit-1/](https://forcebit.eu/products/forcebit-1/).
+
+### Thermobit
+
+The Thermobit is a wireless, 6-channel thermocouple logger for measuring temperatures on machinery.
+It measures the temperature of up to 6 thermocouples (Temp1 to Temp6) together with the temperature of its cold junction (Tempcold), which it uses to compensate the thermocouple readings.
+The Thermobit is supported in the GUI and the BAT files. The Matlab functions do not support it yet.
 
 ## Disclaimer
 
@@ -453,6 +475,20 @@ The same dialog also carries the `Smoothing` setting of that sensor, so you can 
 ![The show more dialogs: acceleration checkboxes and the Smoothing setting for an Accbit, and the same plus the filter cut-off frequencies for a Telbit](./README_figures/MoreSignals.png)
 
 The filter cut-off frequencies are stored in the sensor file of that sensor, see [One file per sensor](#data-processing-and-storage-on-the-gateway).
+
+   <a id="thermobit-settings"></a>
+   **Thermobit settings.** The box of a Thermobit differs from the other sensors:
+   * **Signals:** tick the thermocouples you want to measure, `Temp1` to `Temp6`. None is ticked by default. `Tempcold`, the cold-junction temperature, is always measured, so it has no checkbox.
+   * **Frequency:** the sampling rate per thermocouple, from 8 Hz to 1024 Hz (default 128 Hz).
+   * **Gain:** the electronic gain of the thermocouple inputs, from 1 to 128, in place of the acceleration range of the other sensors. A higher gain gives a finer resolution but a smaller temperature range. The gain is preset from the sensor file, and the temperature tables in the sensor file are made for that gain. Keep it unless we advise you otherwise.
+   * There is no `show more` button: a Thermobit has no acceleration signals and no filters.
+
+![Thermobit box in the Settings tab with the Temp1 to Temp6 checkboxes, the Frequency, the Gain and the Signal Power](./README_figures/ThermobitSettings.png)
+
+   The Thermobit converts each thermocouple to °C with the temperature tables in its sensor file and compensates it with the cold-junction temperature.
+   If the sensor file of a ticked thermocouple has no temperature table, a `Sensor warning` appears when you go to the `Measure` tab: that channel then shows raw ADC codes instead of °C, or is not compensated with the cold-junction temperature. [Contact us](https://www.forcebit.eu/contact) for the sensor file with the tables of your Thermobit.
+
+![Sensor warning that the temperature tables of a Thermobit are missing in its sensor file, listing the affected channels](./README_figures/ThermobitTableWarning.png)
  
 9. After setting the measurement settings, you can proceed to the `Measure` tab by pressing the `Next` button. GUI will set the sensor settings while proceeding to the `Measure` tab. This may take a while if you have many sensors connected.
 The GUI also sends the sensor file of every sensor to its gateway at this point.
@@ -479,6 +515,8 @@ Otherwise, the measurement stops automatically after the specified duration.
 With two gateways, both gateways start and stop together, and the sensors of both gateways appear in the same live plots.
 
 ![Measure tab during a run, with live velocity and acceleration plots, green gateway and sensor icons, and the Stop streaming and Stop buttons](./README_figures/DuringMeasurement_v2.png)
+The temperatures of a Thermobit (`Temp1` to `Temp6` and `Tempcold`) are plotted in °C.
+
 If you ticked `Logging` in the [Advanced Settings](#14-advanced-settings), a `Stop streaming` button is also shown during the run, see [1.5 Measuring without the PC](#15-measuring-without-the-pc-stop-streaming).
 
 12. When the measurement is completed, the gateway time-synchronizes the results and updates the angle, velocity and acceleration with the smoothing filter, see [Data processing and storage on the gateway](#data-processing-and-storage-on-the-gateway).
@@ -565,6 +603,7 @@ Every time you re-mount the sensor, or move it to another shaft, you have to cal
 The steps for calibration are similar to the measurement until the `Calibrate` Tab (steps 1-9). The differences are explained below:
 
 * You can select only one Accbit or Telbit for calibration at a time.
+* A Thermobits are calibrated in-house, so it is not listed when you scan in the Calibration Window.
 * The Calibration Window always uses a single figure.
 * In the `Settings` tab, you can only set frequency, acceleration range, signal power and `Smoothing`. The signals to be measured are fixed for calibration: the four channels `C1` to `C4` of the sensor.
 * It is advised to set the frequency and acceleration range as high as possible (8kHz and 16g) for better calibration results.
@@ -628,6 +667,7 @@ If no result file is available yet, it reports `No Result File` and asks you to 
 The differences are explained below:
 
 * You can select only one Telbit or Forcebit for nulling at a time.
+* A Thermobit cannot be nulled: its temperatures are set by the gain and the temperature tables in its sensor file, see [Thermobit settings](#thermobit-settings).
 
 1. When there is only one Telbit or Forcebit connected, the `Nulling` button is enabled.
 
@@ -775,9 +815,11 @@ Dot500002 001
 
 * `Gateway00001` represents the server to be selected. 
 * `Dot500001` selects the Dot sensor with sensor number 500001. 
+* `Dot510098` selects the Dot with gyroscope with sensor number 510098.
 * `Accbit400005` selects the Accbit sensor with sensor number 400005.
 * `Telbit300009` selects the Telbit sensor with sensor number 300009.
 * `Forcebit200009` selects the Forcebit sensor with sensor number 200009.
+* `Thermobit600001` selects the Thermobit sensor with sensor number 600001.
 * `Dot500002 001` line selects the dot sensor with sensor number 500002 but only measures acceleration in z-direction (Az).
 If no number is indicated the signals will be selected as default.
 
@@ -793,6 +835,23 @@ Examples:
 * `Dot500002` : means Ax, Ay, Az are measured by default.
 * `Dot500002 001` : means only Az is measured.
 * `Dot500002 101` : means Ax and Az are measured.
+
+**Dot with gyroscope (5100xx)**
+
+* The first 3 digits select the axes `Ax`, `Ay`, `Az`, as for the Dot.
+* A second group of 3 digits selects the gyroscope axes `Gx`, `Gy`, `Gz`.
+* Default: all three acceleration axes and no gyroscope axes.
+* The gyroscope range is set with `GRange` in `measurement_settings.txt`, see below.
+
+Examples:
+
+* `Dot510098` : means Ax, Ay, Az are measured by default.
+* `Dot510098 111 111` : means Ax, Ay, Az and Gx, Gy, Gz are measured.
+* `Dot510098 000 001` : means only Gz is measured.
+
+The live plot shows the gyroscope axes in deg/s in a separate plot below the accelerations.
+At 16 kHz, at most 3 of the 6 axes can be selected; otherwise the program stops before the measurement with a message.
+Only a Dot with gyroscope takes a second 3-digit group. For any other sensor, e.g. `Telbit300009 111 000`, the program stops with a message.
 
 **Accbit**
 
@@ -811,17 +870,34 @@ Examples:
 * 6 digits select the load and temperature channels `V1, V2, V3, V4, V5, Temp`.
 * 12 digits select the accelerations `A1x, A1y, A1z, A2x, ... A4z`.
 * 3 digits switch angle, velocity and acceleration on or off together. Write `000` to turn them off.
-* Default: angle, velocity and acceleration only. The load channels are measured only if you write the 6-digit group.
+* Default: all load and temperature channels `V1, V2, V3, V4, V5, Temp`, as with `111111`. Angle, velocity and acceleration are measured only if you write the 3-digit group.
 
 Examples:
 
-* `Telbit300009` : means only angle, velocity and acceleration are measured. The ADC channels V1-V5 and Temp are not sampled.
+* `Telbit300009` : means only ADC signals V1, V2, V3, V4, V5, Temp are measured by default.
 * `Telbit300009 111111` : means only ADC signals V1, V2, V3, V4, V5, Temp are measured.
 * `Telbit300009 111 111111` : measures all ADC signals together with angle, velocity and acceleration.
 * `Telbit300009 000 100100100100` : means Ax for all 4 accelerometers are measured but no ADC signals, angle, velocity, acceleration.
 * `Telbit300009 011000 100100100100` : means V2, V3 and Ax for all 4 accelerometers are measured but no angle, velocity, acceleration.
 * `Telbit300009 111` : means that Telbit is used as an Accbit and only angle, velocity and acceleration are measured.
 * `Forcebit200009 111111` : means only the load and temperature channels of the Forcebit are measured.
+
+**Thermobit**
+
+* 6 digits select the thermocouples `Temp1, Temp2, Temp3, Temp4, Temp5, Temp6`.
+* `Tempcold` is always measured.
+* Default: all six thermocouples.
+* The gain is read from the sensor file, see [Thermobit settings](#thermobit-settings).
+* If the sensor file has no temperature table for a selected thermocouple, the console shows a warning: that channel stores raw ADC codes instead of °C, or has no cold-junction correction.
+* The Thermobit samples at 8 Hz to 1024 Hz. `frequency` in `measurement_settings.txt` applies to all sensors, so for a Thermobit it is rounded to the nearest of 8, 16, 32, 64, 128, 256, 512 and 1024 Hz. The console reports the rounded value.
+
+Examples:
+
+* `Thermobit600001` : means Temp1 to Temp6 and Tempcold are measured.
+* `Thermobit600001 101001` : means Temp1, Temp3, Temp6 and Tempcold are measured.
+
+The live plot shows all temperatures of a Thermobit in one plot in °C.
+At low sampling rates with few thermocouples, e.g. 8 Hz or 16 Hz, the Thermobit sends its first data late. If no data has arrived after 100 s, the console shows a warning and the live plot of that Thermobit is not shown, but the measurement is not stopped. Choose 32 Hz or higher to see the live plot.
 
 It is also possible to comment out some of the sensors during the sensor selection by adding `#` symbol at the beginning of the line. In the example below, the Dot500014 will not be used in the measurement.
 
@@ -852,7 +928,8 @@ Set them once in the GUI (`show more` and [Nulling](#13-nulling)) and the BAT fi
 
 1. Set the measurement settings by editing `measurement_settings.txt`. The measurement settings are: 
   * **frequency:** the frequency of the sampling of the selected sensors as an `int`.
-  * **ARange:** the measurement range of the accelerometer in g as an `int`. ARange value can be selected from a discrete set [2, 4, 8, 16]. You must set acceleration range based on the expected acceleration levels. If the acceleration range is set too low, the sensor may saturate and the measurement will be invalid. If the acceleration range is set too high, the resolution of the measurement decreases. 
+  * **ARange:** the measurement range of the accelerometer in g as an `int`. ARange value can be selected from a discrete set [2, 4, 8, 16], or [4, 8, 16, 32] for a Dot with gyroscope. You must set acceleration range based on the expected acceleration levels. If the acceleration range is set too low, the sensor may saturate and the measurement will be invalid. If the acceleration range is set too high, the resolution of the measurement decreases. 
+  * **GRange:** the measurement range of the gyroscope in deg/s as an `int`, only used by a Dot with gyroscope. GRange value can be selected from a discrete set [62, 125, 250, 500, 1000, 2000, 4000]. The default is 2000 deg/s.
   * **txPower:** the signal strength of the peripheral in dB as an `int` type. txPower value can be selected from [-20, -16, -12, -8, -4, 0, 4, 8]. Higher values mean higher signal strength, but also higher power consumption.
   * **measurementTime:** the measurement duration per loop as `HH:MM:SS`, e.g. `00:01:30` for one and a half minutes. This is not an integer number of seconds.
   * **loops:** the number of loops to be performed as an `int`. Total measurement time = measurementTime x loops.
@@ -1552,7 +1629,7 @@ Sensors that are left connected are disconnected by the gateway after 1 hour wit
 
 | | Calibration | Nulling |
 |---|---|---|
-| For which sensors | Accbit, Telbit, Forcebit | Telbit, Forcebit (load sensors) |
+| For which sensors | Accbit, Telbit, Forcebit (not Dot or Thermobit) | Telbit, Forcebit (load sensors) |
 | What it does | Determines the rotational signals (angle, velocity, acceleration) for the mounted geometry | Removes the offset of the strain/temperature channels and sets their sensitivity |
 | When | After mounting the sensor on a shaft | After or during a measurement, whenever the signal is off-zero or out of range |
 | Where | Main Menu → `Calibration` | Measurement Window → `Nulling` button |
@@ -1660,6 +1737,8 @@ measurement_Gateway_[nr].log               the same, one per gateway, for a two-
 `measurement.log` is written by the gateway for every run, also for calibration runs. It lists the sample frames that were lost, the channels that were clipping and other events during the run, so you can check afterwards whether the run was complete.
 
 Every result file also contains the absolute UTC time of every sample (`unixtime` in `.h5`, `UNIXtime` in `.csv`) and the configuration of the sensor: calibration constants, smoothing level, ADC and numerical gains and offsets.
+
+The file of a Thermobit contains the ticked thermocouples `Temp1` to `Temp6` and the cold-junction temperature `Tempcold`, all in °C, and the electronic gain as `temperature_gain`.
 
 The default data folder is `[installation_path]\data`, and the default run name is `run`. You can change the data folder in the `Settings` page and you can determine the run name at the top right edit label in `Measure` page.
 
@@ -1859,13 +1938,38 @@ In addition, every measurement folder contains a `measurement.log` file, written
 </details>
 
 <details>
+<summary><b>Q:</b> A Thermobit channel shows a constant extreme value, or is reported as clipping in <code>measurement.log</code>.</summary>
+
+**Answer:** A thermocouple input with no thermocouple connected, or with a broken thermocouple, reads the end of its range, and `measurement.log` reports that channel as clipping.
+
+* Check that the thermocouple is plugged into the input with the correct channel order from left-to-right, e.g. `Temp3` is the 3rd channel pair starting from left, and that its wires are intact.
+* Untick the inputs that have no thermocouple connected in the `Settings` tab.
+* If a connected thermocouple still clips, the temperature may be outside the range of the selected gain. Contact us before changing the gain, because the temperature tables in the sensor file are made for it, see [Thermobit settings](#thermobit-settings).
+
+</details>
+
+<details>
+<summary><b>Q:</b> I get a <code>Sensor warning</code> that the temperature tables of my Thermobit are missing.</summary>
+
+**Answer:** The sensor file of that Thermobit has no temperature table for some of the ticked channels. The warning lists them:
+
+* `Temp[n]`: raw ADC codes are shown instead of °C.
+* `Tempcold[n]`: the channel is not compensated with the cold-junction temperature.
+
+The measurement still runs. [Contact us](https://www.forcebit.eu/contact) for the sensor file with the tables of your Thermobit, save it to `[installation_path]\SensorAndGatewayFiles` and reconnect the sensor.
+
+**See also:** [Thermobit settings](#thermobit-settings)
+
+</details>
+
+<details>
 <summary><b>Q:</b> My settings, filters or ADC values were lost.</summary>
 
 **Answer:** The configuration of each sensor is stored in its sensor file, and the last used measurement settings in the `temp` folder:
 
 | File | Content |
 |---|---|
-| `SensorAndGatewayFiles\[type][nr].txt`, e.g. `Telbit300002.txt` | Calibration constants and smoothing level, ADC gains and offsets, numerical gains and offsets, filter cut-off frequencies |
+| `SensorAndGatewayFiles\[type][nr].txt`, e.g. `Telbit300002.txt` | Calibration constants and smoothing level, ADC gains and offsets, numerical gains and offsets, filter cut-off frequencies; for a Thermobit the gain and the temperature tables |
 | `temp\sensor_settings.txt` | Sampling rate, ranges, selected signals, output settings |
 
 If you replace a sensor file with the original file provided with the sensor, or copy the software to another PC without your sensor files, the sensor has to be calibrated and nulled again.

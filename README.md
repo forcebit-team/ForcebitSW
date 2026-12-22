@@ -17,7 +17,7 @@
   - [Requirements](#requirements)
   - [Installation](#installation)
     - [Updating the gateway software](#updating-the-gateway-software)
-    - [Upgrading an older gateway to version 2 (GatewayMigrate.bat)](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat)
+    - [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2)
   - [Connectivity Test](#connectivity-test)
   - [Measurements](#measurements)
   - [1. How to run a measurement with GUI](#1-how-to-run-a-measurement-with-gui)
@@ -27,9 +27,10 @@
     - [1.4 Advanced Settings](#14-advanced-settings)
     - [1.5 Measuring without the PC (Stop streaming)](#15-measuring-without-the-pc-stop-streaming)
     - [1.6 Retrieval](#16-retrieval)
+    - [1.7 Analysis](#17-analysis)
+    - [1.8 Settings (Gateway and Network)](#18-settings-gateway-and-network)
   - [2. How to run a measurement with BAT files](#2-how-to-run-a-measurement-with-bat-files)
     - [2.1 Measurement](#21-measurement)
-    - [2.2 Calibration](#22-calibration)
   - [3. How to integrate Python script into your application](#3-how-to-integrate-python-script-into-your-application)
     - [3.1 Using Python Scripting with Pycharm](#31-using-python-scripting-with-pycharm)
     - [3.2 Using Command Prompt](#32-using-command-prompt)
@@ -46,7 +47,7 @@
 
 | File / Folder | Description |
 |---|---|
-| `ForcebitSW.zip` | The complete Forcebit software package. Extract this to your PC to install the measurement application, GUI, BAT scripts, Python (with PyForcebit environment), Matlab utilities, the gateway scripts `UpdateGateway.bat` and [`GatewayMigrate.bat`](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat), the [Wi-Fi power fix](#wifi-power-fix) scripts (`wifi setup`) and the network route scripts for a secondary gateway (`router setup`, see [Preparing your PC](#preparing-your-pc-one-time-only)). |
+| `ForcebitSW.zip` | The complete Forcebit software package. Extract this to your PC to install the measurement application, GUI, BAT scripts, Python (with PyForcebit environment), Matlab utilities, the files for [upgrading an older gateway](#upgrading-an-older-gateway-to-version-2) (`migration`). The [Wi-Fi power fix](#wifi-power-fix) and the network route for a secondary gateway (see [Preparing your PC](#preparing-your-pc-one-time-only)) are applied from the `Settings` page of the GUI. |
 | `Forcebit_Sensor_User_Manual_and_Safety_Regulations.pdf` | Official PDF document covering hardware safety regulations, sensor handling guidelines, and product specifications for the Forcebit sensor family. |
 | `README.md` | This file. A step-by-step software user manual explaining installation, GUI usage, BAT file usage, and Python/Matlab scripting integration. |
 | `README_figures/` | Folder of screenshots and diagrams referenced throughout this manual. |
@@ -235,7 +236,7 @@ It is tested on Windows 10 and 11 operating systems.
 The software is provided for free of charge for Forcebit customers.
 
 This version only works with gateways that have the version 2 gateway software and firmware.
-Gateways delivered before version 2.0.0 cannot be updated with `UpdateGateway.bat`: upgrade them once with `GatewayMigrate.bat` first, see [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat).
+Gateways delivered before version 2.0.0 cannot be updated with the `Update` button: upgrade them once with the `Migrate` button first, see [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2).
 
 ## Requirements
 
@@ -243,7 +244,7 @@ Gateways delivered before version 2.0.0 cannot be updated with `UpdateGateway.ba
 * Memory: 1.2 GB free space at your hard drive.
 * Processor: Minimum 2 core CPU with 2.0GHz or higher
 * RAM: 4GB or higher
-* For `GatewayMigrate.bat` only: the Windows optional feature `OpenSSH Client`, which is installed by default on Windows 10 and 11.
+* For migrating an older gateway only: the Windows optional feature `OpenSSH Client`, which is installed by default on Windows 10 and 11.
 
 ## Installation
 
@@ -256,20 +257,21 @@ Gateways delivered before version 2.0.0 cannot be updated with `UpdateGateway.ba
 When we release a new version of the gateway software, you can install it yourself:
 
 1. Turn on the gateway and connect your PC to its `forcebit[ID]-gw` Wi-Fi.
-2. Double-click `UpdateGateway.bat` in `[installation_path]`. It finds out from the connected Wi-Fi which gateway it is talking to, sends the new software and restarts the gateway software.
-3. Wait until the console window reports that the update is complete, then press any key.
+2. Start the GUI with `ForcebitApp.bat`, choose `Settings` in the Main Menu and check that the name of your gateway is shown above the buttons, see [1.8 Settings](#18-settings-gateway-and-network).
+3. Press `Update`. The software sends the new gateway software, restarts it on the gateway and asks the gateway which version it runs.
+4. Wait until the status line reports `Gateway updated from ... to ... (confirmed by the gateway)`.
 
 With two gateways, update each gateway separately by connecting to its own Wi-Fi.
 
 Update your gateways every time you install a new version of the Forcebit software, since some features and fixes run on the gateway (e.g. the [idle disconnect](#idle-disconnect) of version 2.0.1).
-`UpdateGateway.bat` only replaces the gateway software. It cannot update a gateway that was delivered before version 2.0.0; such a gateway has to be upgraded once with `GatewayMigrate.bat`, see below.
+The update only replaces the gateway software. It cannot update a gateway that was delivered before version 2.0.0; such a gateway has to be upgraded once with the `Migrate` button, see below.
 
-### Upgrading an older gateway to version 2 (GatewayMigrate.bat)
+### Upgrading an older gateway to version 2
 
 Gateways delivered before version 2.0.0 lack the packages and services that version 2 needs, e.g. the PTP time synchronization for [measuring with two gateways](#measuring-with-multiple-gateways).
-You do not have to send these gateways back to us: `GatewayMigrate.bat` brings a gateway to the version 2 state in one go.
+You do not have to send these gateways back to us: the `Migrate` button on the [Settings](#18-settings-gateway-and-network) page brings a gateway to the version 2 state in one go.
 It installs the missing packages, the PTP time synchronization, the timestamping service and the latest gateway software.
-`UpdateGateway.bat` stays the quick update of the gateway software only.
+The `Update` button stays the quick update of the gateway software only.
 
 **Before you start:**
 
@@ -287,20 +289,20 @@ If you did not receive a version 2 gateway file for this gateway, create it your
 
 The file is saved as `[installation_path]\SensorAndGatewayFiles\Gateway[nr].txt`, e.g. `Gateway00007.txt`.
 If a file of that gateway already exists, you are asked whether to replace it; a Wi-Fi MAC address already stored in it is kept.
-The Wi-Fi MACaddress row of a new file is a placeholder that `GatewayMigrate.bat` fills in, in Step 2.
+The Wi-Fi MACaddress row of a new file is a placeholder that the migration fills in, in Step 2.
 
 **Step 2 - Migrate the gateway.**
 
 1. Power the gateway, see [powering the gateway](#powering-the-gateway-figure), and connect your PC to its `forcebit[ID]-gw` Wi-Fi.
 2. Plug the Ethernet port of the gateway into a router with internet access. The gateway downloads the missing packages via internet through Ethernet.
-3. Double-click `GatewayMigrate.bat` in `[installation_path]`.
+3. Start the GUI with `ForcebitApp.bat`, choose `Settings` in the Main Menu and press `Migrate`.
+4. Follow the progress in the `Output` box. The migration might take more than 10 minutes. Do not close the software and do not unplug the gateway: once the installation on the gateway has started, it cannot be cancelled safely.
+5. The gateway then reboots. When its Wi-Fi is back after about a minute, reconnect your PC to it. The software waits up to 5 minutes for the gateway and checks that its services run.
+6. The migration is complete when the status line reports that the gateway is `migrated` and `back online after the restart`.
 
 The gateway is recognized automatically from its Wi-Fi name, and its gateway file in `[installation_path]\SensorAndGatewayFiles` is completed with its Wi-Fi MAC address, which the GUI needs to connect to the gateway automatically.
-The console window reports the progress. The migration might take more than 10 minutes.
-When it reports `Migration complete`, the gateway reboots: press any key, and reconnect your PC to the gateway Wi-Fi after about a minute.
-
 It is safe to run the migration again on the same gateway, for example after an interrupted run.
-If it reports `MIGRATION FAILED`, check that your PC is still on the gateway Wi-Fi and the router has internet access, and run it again. If it keeps failing, contact us with the output of the console window.
+If it reports `Migration failed`, check that your PC is still on the gateway Wi-Fi and the router has internet access, and run it again. If it keeps failing, contact us with the text of the `Output` box.
 
 With two gateways, migrate each gateway separately, each with its own gateway file and role, and connect your PC to its own Wi-Fi.
 
@@ -314,17 +316,9 @@ The connectivity test checks the quality of the link between your PC and the gat
 
 * Turn on your gateway by plugging it into a stable power source, see [powering the gateway section above](#powering-the-gateway-figure).
 * Connect your PC to the `forcebit[ID]-gw` Wi-Fi of your gateway, e.g. `forcebit7-gw` for `GATEWAY 100007`.
-* Go to the directory where `ForcebitSW` is installed.
-* Double-click on `.\Connectivity_test.bat`. A small window opens and a console window (black screen) pops up next to it, printing the measured values every second.
-* If there is only one gateway file in `[installation_path]\SensorAndGatewayFiles`, the gateway is loaded and connected automatically. If you have several gateways, drop the gateway file of the gateway you want to test onto the `Drop Gateway File Here` area (or press it to browse for the file).
-* When the status line shows `Gateway connected. Ready to test.`, the `Start` button is enabled.
-
-![Connectivity test window with a gateway loaded and the status line reading Gateway connected. Ready to test.](./README_figures/ConnectivityTest.png)
-
-* Press `Start`. The test pings the gateway once per second for **15 seconds** and collects the round-trip latency, the Wi-Fi signal strength and the Wi-Fi receive rate. The progress bar shows the remaining test time.
-
-![Connectivity test in progress, with a progress bar showing 9 seconds remaining](./README_figures/ConnectivityTestRunning.png)
-
+* Go to the directory where `ForcebitSW` is installed, double-click on `.\ForcebitApp.bat` and choose `Settings` in the Main Menu.
+* Check that the name of your gateway is shown above the buttons, see [1.8 Settings](#18-settings-gateway-and-network).
+* Press `Run test`. The test connects to the gateway, checks the link once per second for **15 seconds** and collects the round-trip latency, the Wi-Fi signal strength and the Wi-Fi receive rate. The measured values are printed in the `Output` box. Press `Cancel` to stop the test.
 * Perform the test in the same position and with the same power setup that you will use during the measurement, since both the distance to the gateway and the power mode of your PC influence the result.
 
 **Test criteria:**
@@ -336,13 +330,13 @@ The test averages the collected values over the 15 seconds and compares them to 
 | Average latency | &lt; 10 ms | Round-trip time between your PC and the gateway. Higher values usually indicate a power saving problem. |
 | Average signal strength | &gt; 15 % | Strength of the gateway Wi-Fi signal at your PC. Lower values indicate too much distance or obstacles. |
 
-If both criteria are fulfilled, the test reports `Connection: Good` and you can continue with the measurement.
+If both criteria are fulfilled, the test reports `Good Wi-Fi connection` and you can continue with the measurement.
 
-![Test result reporting Connection: Good, with 3.4 ms average latency and 78 percent signal strength](./README_figures/ConnectivityTestResult.png)
+![Settings page after a successful test, with the status line reporting Good Wi-Fi connection with 3.4 ms average latency and 78 percent average signal](./README_figures/SettingsConnectivityGood.png)
 
-If one of the criteria fails, the test reports `Connection: Bad` together with the actions to take.
+If one of the criteria fails, the test reports `Bad connection` in red, and the `Output` box lists the actions to take.
 
-![Test result reporting Connection: Bad, listing the actions to take for high latency and low signal strength](./README_figures/ConnectivityTestBad.png)
+![Settings page after a failed test, with the status line reporting Bad connection in red and the Output box listing the actions to take for high latency and low signal strength](./README_figures/SettingsConnectivityBad.png)
 
 **What to do if the test fails:**
 
@@ -355,9 +349,9 @@ If one of the criteria fails, the test reports `Connection: Bad` together with t
   1. Move closer to the gateway.
   2. Remove the obstacles between your PC and the gateway.
 
-After you have addressed the issues, press `Start` again to retest. Repeat the test until the connection is reported as `Good`.
+After you have addressed the issues, press `Run test` again to retest. Repeat the test until it reports a `Good Wi-Fi connection`.
 
-**Note:** If the gateway connection is lost during the test, the test is aborted with a warning and you have to reconnect to the gateway Wi-Fi and start again.
+**Note:** If the gateway connection is lost during the test, the test stops with a message in red and you have to reconnect to the gateway Wi-Fi and start again.
 
 <a id="wifi-power-fix"></a>
 **Wi-Fi power fix (laptops on battery):**
@@ -367,11 +361,11 @@ On battery, the Wi-Fi adapter then sleeps between transmissions and the latency 
 This can make commands time out and the GUI stop responding, even next to the gateway.
 The fix sets the adapter to Maximum Performance for all Windows power plans, so that the connection on battery behaves like the connection on mains.
 
-1. Open the `wifi setup` folder of the Forcebit software.
-2. Double-click `AddForcebitPowerFix.bat` and accept the Administrator prompt.
+1. In the Main Menu, choose `Settings`, see [1.8 Settings](#18-settings-gateway-and-network).
+2. Press `Apply` next to `Wi-Fi Power Management` and accept the Administrator prompt.
 3. Run the Connectivity Test again.
 
-To restore your original Windows settings, double-click `RemoveForcebitPowerFix.bat` in the same folder.
+To restore your original Windows settings, press `Restore`.
 The fix increases the battery consumption of your laptop slightly while it is applied.
 
 ## Measurements
@@ -385,12 +379,17 @@ The fix increases the battery consumption of your laptop slightly while it is ap
 * Go to the directory that `ForcebitSW` is installed.
 * Double-click on the `.\ForcebitApp.bat` and the GUI starts.
 
-* First, the Main Menu will appear. In the main menu, you have 3 options:
+* First, the Main Menu will appear. In the main menu, you have 5 options:
   1. Measurement: Select Measurement if your sensors are already calibrated after mounting to the shaft or you want to perform linear acceleration measurements. The nulling of the load sensors (Telbit or Forcebit) can be done in the Measurement Window.
   2. Calibration: Select Calibration if you want to calibrate your Accbit, Telbit or Forcebit for rotational kinematics (angle, velocity and acceleration) after mounting to a shaft. This option is only shown if you have an Accbit, Telbit or Forcebit sensor file.
   3. Retrieval: Select Retrieval to copy runs that are stored on the gateway to your PC, or to delete them, see [1.6 Retrieval](#16-retrieval).
+  4. Analysis: Select Analysis to open measurement files or whole run folders on your PC and compare their curves in one plot. It needs no gateway, see [1.7 Analysis](#17-analysis).
+  5. Settings: Select Settings to test the connection to the gateway, to update or migrate a gateway, and to set up the network of your PC, see [1.8 Settings](#18-settings-gateway-and-network).
 
-![Main menu with the Measurement, Calibration and Retrieval buttons](./README_figures/MainMenu_v2.png)
+Every page has a `Menu` button that brings you back to the Main Menu, see [step 14](#11-measurement) of the measurement.
+The steps of the task are shown at the top of the page, e.g. `Connect`, `Settings` and `Measure`, with the current step highlighted.
+
+![Main menu with the Measurement, Calibration, Retrieval, Analysis and Settings cards](./README_figures/MainMenu.jpg)
 
 A console window (black screen) pops up to give you more information during the measurement process and for troubleshooting.
 
@@ -404,7 +403,7 @@ The steps below are the same for both. For two gateways, first set up the gatewa
 1. The GUI starts from the `Connect` tab, where you can connect to the gateway and sensors.
 The GUI connects to the gateway automatically if there is only one gateway file in `[installation_path]\SensorAndGatewayFiles`, or if one of the gateway files belongs to the gateway whose Wi-Fi your PC is connected to.
 Otherwise, press the `Drop Primary Gateway File Here` button and select the desired file, or drag the gateway file from `[installation_path]\SensorAndGatewayFiles` into the designated area.
-A successful gateway connection is indicated by the `Gateway connected` message in the status bar, and the area shows the gateway name and its PTP role, e.g. `Connected Primary Gateway: Gateway00016 (Master)`.
+A successful gateway connection is indicated by the `Gateway connected` message in the status bar, and the area shows `PRIMARY GATEWAY`, the gateway name with its PTP role, e.g. `Gateway00016 (Master)`, and the status `Online`.
 If the connection fails, ensure that your Wi-Fi is connected to `forcebit[ID]-gw` of that gateway.
 
 ![Connect tab with the progress tabs, the gateway file import area and the status bar marked](./README_figures/GatewayConnection.png)
@@ -419,7 +418,7 @@ The status bar then tells you until when the run continues, e.g. `Measurement ru
 
 2. After the connection is successful, `Scan` button is enabled. Then, you press the `Scan` button to list the Forcebit sensors in the vicinity (&lt; 20m) which are not connected to a gateway. Please make sure the sensor has enough power by plugging it, if you cannot see a sensor in the list.  
 
-![Connect tab listing the scanned sensors, some marked Selected and some Click to Select](./README_figures/SensorConnection.png)
+![Connect tab listing the scanned sensors, some marked Selected and some Available](./README_figures/SensorConnection.png)
 
 3. Please select the sensor you want to measure with and Press `Connect` button. This may take a while if you select more than 4 sensors at once **(max. 6 sensors)**. When all sensors connected, status bar notifies you with `Connected` message. You can also see the connected sensors at the top right.
 
@@ -430,16 +429,16 @@ The status bar then tells you until when the run continues, e.g. `Measurement ru
    **Adding the secondary gateway (two gateways only).** Once at least one sensor of the primary gateway is connected, the `Add Gateway` button becomes active.
    * Press `Add Gateway`. A second page is added to the `Connect` tab, and the status bar shows `Checking gateway's Ethernet connections...` while the primary gateway looks for the other gateway on its Ethernet cable.
    If it finds a gateway that matches one of the gateway files in `[installation_path]\SensorAndGatewayFiles`, that gateway is connected automatically. Otherwise, drop the gateway file of the slave gateway on the `Drop Secondary Gateway File Here` area.
-   Once connected, the area shows `Connected Secondary Gateway: Gateway00017 (Slave)`. You do not have to change the Wi-Fi of your PC.
+   Once connected, the area shows `SECONDARY GATEWAY`, `Gateway00017 (Slave)` and the status `Online`. You do not have to change the Wi-Fi of your PC.
    * Press `Scan` and `Connect` on the second page to connect the sensors of the secondary gateway, as in steps 2 and 3. The scan only lists the sensors that this gateway can see.
    * The buttons at the top of the tab, one per gateway, switch between the gateway pages, so you can check which sensors are connected where. The sensor icons at the top right show the sensors of the selected gateway.
    * While the secondary gateway is connected, the `Disconnect` button of the primary gateway is disabled. Press `Remove Gateway` to remove the secondary gateway: its sensors are disconnected first, then the gateway is removed and the GUI returns to the primary gateway page. The primary gateway cannot be removed, but dropping another gateway file on the first page replaces it.
 
 ![Secondary gateway added and connected to sensors](./README_figures/MultiGW_AddGateway.png)
 
-   If your PC does not have the Forcebit network route yet, a `Gateway Network Route Missing` warning appears when you press `Add Gateway`. Close the GUI, run `router setup\AddForcebitRoute.bat` as administrator and start again, see [Preparing your PC](#preparing-your-pc-one-time-only).
+   If your PC does not have the Forcebit network route yet, a `Gateway Network Route Missing` warning appears when you press `Add Gateway`. Go back to the Main Menu, add the route on the `Settings` page and connect again, see [Preparing your PC](#preparing-your-pc-one-time-only). The script named in the warning does the same.
 
-   ![Gateway Network Route Missing warning asking to run router setup\AddForcebitRoute.bat as administrator](./README_figures/MultiGW_RouteMissing.png)
+   ![Gateway Network Route Missing warning asking to press Add next to Network Route on the Settings page](./README_figures/MultiGW_RouteMissing.png)
 
 
 5. If you plan to use the sensor and gateway configuration later on, you can save the configuration by specifying the name and pressing the `Save` button. To a load a saved configuration, you can press the `Load` button and select the configuration. This will automatically select the gateway and sensors and connects to them.
@@ -450,6 +449,16 @@ With two gateways, `Save` and `Load` store and load the gateway and sensors of t
 7. In the settings tab, you can configure the measurement settings for each sensor. 
 Each sensor has a dedicated box. You can select frequency, acceleration range and signal power for each sensor.
 You can select signals to be sampled by checking the checkboxes of the desired signals.
+The `Frequency` drop-down only offers the rates that the sensor can deliver with the ticked signals:
+
+| Sensor and ticked signals | Highest rate offered |
+|---|---|
+| Accbit | 8 kHz |
+| Telbit with `V1`–`V5` or `Temp` ticked | 4 kHz |
+| Telbit or Forcebit with `Angle`, `Vel` or `Acc` ticked | 8 kHz |
+
+When you tick a signal that lowers the limit, the frequency is lowered with it, and the higher rates come back when you untick it.
+A saved setting of 16 kHz for an Accbit is loaded as 8 kHz.
 Moreover, you can also set the folder where the measurement results are saved on the bottom left.
 
 `Signal Power` sets the transmit power of the sensor. Higher values give a more robust link but drain the battery faster. If you also use the BAT files or your own scripts, the equivalent `txPower` values are:
@@ -495,26 +504,27 @@ The GUI also sends the sensor file of every sensor to its gateway at this point.
 The settings that are applied to the connected sensors are stored in `sensor_settings.txt` file in the `[installation_path]\temp` folder to be remembered for the next measurement.
 
 10. In the `Measure` tab, you can set the measurement duration (as hours, minutes and seconds) at the bottom left and name the measurement run on the top right to access the results in the data folder. 
-If you want to display specific signals on the plots, you can select the desired signals on the left panel of each plot.
+If you want to display specific signals on the plots, you can tick the desired signals in the `Signals to plot` panel on the left. With more than one plot, first choose the plot with the `Plot` buttons (`1`, `2`, `3`) above the panel.
 The other controls of this tab are:
-   * **Number of Plots:** how many plots are shown side by side. Each plot has its own signal selection panel.
+   * **Number of plots:** how many plots are shown, from 1 to 3. Each plot has its own signal selection.
    * **Time Window:** how many seconds of data the live plots show at a time.
-   * **Downsampling:** plots every n-th sample instead of every sample. Increase it if the live plots stutter.
+
+   The y-axis of a plot is labeled with the unit of the selected signals, e.g. `Acceleration [g]`. When the selected signals have different units, the y-axis has no label.
 
    For load sensors you can null the signals from this tab with the `Nulling` button, see [1.3 Nulling](#13-nulling).
    How the results are stored is set with the `Advanced` button in the `Settings` tab, see [1.4 Advanced Settings](#14-advanced-settings).
 
-![Measure tab before a run, with the signal selection panels, Number of Plots, Run Name, Duration and Time Window](./README_figures/MeasurementTab_v2.png)
+![Measure tab before a run, with the signal selection panel, Number of Plots, Run Name, Duration and Time Window](./README_figures/MeasurementTab_v2.png)
 
 11. After you are set (or you are OK with default values), you can start the measurement by pressing the `Start` button.
 If the run does not fit in the free storage of a gateway, a `Gateway storage` warning appears first, see [Storage](#data-processing-and-storage-on-the-gateway).
-After pressing the `Start` button, the gateway and sensor icons turn to <span style="color:green">green</span> and `Start` button turns to `Stop` button.
+After pressing the `Start` button, the green `Start` button turns to a red `Stop` button.
 The live plots will be shown during the measurement if you selected any signals to display.
 You can prematurely stop the measurement by pressing the `Stop` button.
 Otherwise, the measurement stops automatically after the specified duration. 
 With two gateways, both gateways start and stop together, and the sensors of both gateways appear in the same live plots.
 
-![Measure tab during a run, with live velocity and acceleration plots, green gateway and sensor icons, and the Stop streaming and Stop buttons](./README_figures/DuringMeasurement_v2.png)
+![Measure tab during a run, with live velocity and acceleration plots of the Accbit, and the Stop streaming and Stop buttons](./README_figures/DuringMeasurement_v2.png)
 The temperatures of a Thermobit (`Temp1` to `Temp6` and `Tempcold`) are plotted in °C.
 
 If you ticked `Logging` in the [Advanced Settings](#14-advanced-settings), a `Stop streaming` button is also shown during the run, see [1.5 Measuring without the PC](#15-measuring-without-the-pc-stop-streaming).
@@ -522,8 +532,10 @@ If you ticked `Logging` in the [Advanced Settings](#14-advanced-settings), a `St
 12. When the measurement is completed, the gateway time-synchronizes the results and updates the angle, velocity and acceleration with the smoothing filter, see [Data processing and storage on the gateway](#data-processing-and-storage-on-the-gateway).
 This may take several seconds depending on the number of sensors used and the measurement duration. The console window reports each sensor that is time synced and updated.
 Your PC then downloads the finished results, the measurement results (`.h5` and/or `.csv` files, see [1.4 Advanced Settings](#14-advanced-settings)) and the plots are updated, and the status bar shows `Time synchronization completed.`
-The sensor and gateway icons turn to <span style="color:blue">blue</span> showing that they are connected and ready for another measurement, and `Stop` button turns to `Start` button.
+The red `Stop` button turns back to the green `Start` button. The sensors stay connected and are ready for another measurement.
 You can start another measurement by pressing the `Start` button again.
+
+![Measure tab after a run, with the status line reading Measurement completed. Time synching ..., the greyed-out Stop streaming button and the Start button](./README_figures/TimeSynching_v2.png)
 
    <a id="reading-the-results-of-a-multiple-gateway-run"></a>
    **Results of a two-gateway run.** The results of all sensors of both gateways are written to the same measurement folder, one file per sensor.
@@ -535,11 +547,9 @@ You can start another measurement by pressing the `Start` button again.
 
    ![Az of Dot500016 on Gateway00016 and Dot500017 on Gateway00017 after time synchronization, zoomed in on 0.3 s: the two curves lie on top of each other](./README_figures/TimeSyncedDots.png)
 
-   Each plot has a toolbar above it with which you can zoom in, pan and save the displayed figure as an image file.
-   This works in both the Measurement and the Calibration Window, during and after a run.
+   After a run, each plot has a toolbar on its left with which you can zoom in, pan and save the displayed figure as an image file.
+   This works in both the Measurement and the Calibration Window. The toolbar is hidden during a run and appears when the plots are updated with the finished results.
    It is independent of the `Save figures after measurement` option, which stores all plots automatically after every run, see [1.4 Advanced Settings](#14-advanced-settings).
-
-![Measure tab after a run, with the status line reading Measurement completed. Time synching ..., the greyed-out Stop streaming button and the Start button](./README_figures/TimeSynching_v2.png)
 
 13. If you want to change the measurement settings, you can go back to the `Settings` tab by pressing the `Previous` button. If you want to change the connected sensors, you can go back to the `Connect` tab by pressing the `Previous` button twice.
 
@@ -549,7 +559,9 @@ You can start another measurement by pressing the `Start` button again.
    * `Cancel` keeps the software open.
 
    If a gateway is still measuring, for example after [Stop streaming](#15-measuring-without-the-pc-stop-streaming), its sensors always stay connected and you are not asked.
-   If you want to do a calibration, you can press the `Go to Main Menu` button. This will disconnect the sensors and gateway and bring you to the main menu.
+   If you want to do a calibration, you can press the `Main Menu` button. This will disconnect the sensors and gateway and bring you to the main menu.
+
+   You can also press the `Menu` button of the page. It asks `Return to the Main Menu? The sensors will be disconnected.`, or, during a run, `A measurement is running. Return to the Main Menu and stop it?`. Press `Yes` to disconnect the sensors and the gateway and return to the Main Menu, or `Cancel` to stay on the page.
 With two gateways, the sensors and both gateways are disconnected in the correct order. Wait until the software reports that everything is disconnected before you power the gateways off.
 
 ![Exit or Return dialog asking whether to go back to the Main Menu or quit, with Main Menu, Exit and Cancel buttons](./README_figures/exit_return.jpg)
@@ -570,7 +582,7 @@ The gateways are connected to each other with an Ethernet cable and keep their c
 ![A two-gateway measurement: the PC connected over Wi-Fi to the primary gateway (PTP master), an Ethernet cable carrying the PTP clock sync to the secondary gateway (PTP slave), and up to 6 sensors connected over Bluetooth to each gateway](./README_figures/MultiGW_Overview.png)
 
 <a id="gateway-roles"></a>
-*Gateway roles.* The roles are set at the factory: one gateway is the **master**, the other the **slave**. Your PC connects over Wi-Fi to the master gateway, the **primary** gateway; the slave gateway is added as the **secondary** gateway and reached through the master over the Ethernet cable. The GUI shows the role of a connected gateway, e.g. `Connected Primary Gateway: Gateway00016 (Master)`.
+*Gateway roles.* The roles are set at the factory: one gateway is the **master**, the other the **slave**. Your PC connects over Wi-Fi to the master gateway, the **primary** gateway; the slave gateway is added as the **secondary** gateway and reached through the master over the Ethernet cable. The GUI shows the role behind the name of a connected gateway, e.g. `Gateway00016 (Master)`.
 The slave gateway can also be used on its own: connect your PC to its Wi-Fi and measure as with a single gateway. The `Add Gateway` and `Remove Gateway` buttons are then hidden.
 
 *Setting up the gateways.* Connect the two gateways to each other with an Ethernet cable (Cat 5e or better) and power each from its own 5V/15W/3A power source. The order in which you power them on does not matter: the gateways align their clocks between themselves. Then connect your PC to the Wi-Fi of the master gateway, `forcebit[ID]-gw`. The gateway files of both gateways have to be in `[installation_path]\SensorAndGatewayFiles`.
@@ -580,12 +592,12 @@ The slave gateway can also be used on its own: connect your PC to its Wi-Fi and 
 <a id="preparing-your-pc-one-time-only"></a>
 *Preparing your PC (one time only).* Your PC talks to the secondary gateway through the primary gateway, and for this Windows needs one additional network route. It has to be installed once per PC and stays in place afterwards, also after a restart:
 
-1. Go to `[installation_path]\router setup`.
-2. Right-click `AddForcebitRoute.bat` and choose **Run as administrator**.
-3. Confirm the Windows security prompt. The script reports which network adapters it configured and waits for a key press.
+1. In the Main Menu, choose `Settings`, see [1.8 Settings](#18-settings-gateway-and-network). If you use an external Wi-Fi adapter, plug it in and connect it first.
+2. Press `Add` next to `Network Route` and confirm the Windows security prompt.
+3. The status line reports for which Wi-Fi adapters the route was added.
 
-If you skip this step, the GUI warns you with `Gateway Network Route Missing` when you press `Add Gateway`; you can continue, but the secondary gateway will most likely fail to connect. On the Retrieval page, the status bar asks you to run `AddForcebitRoute.bat` when the secondary gateway cannot be reached.
-To undo the change, for example before returning a laptop, run `RemoveForcebitRoute.bat` from the same folder, also as administrator.
+If you skip this step, the GUI warns you with `Gateway Network Route Missing` when you press `Add Gateway`; you can continue, but the secondary gateway will most likely fail to connect. On the Retrieval page, the status bar asks you to add the network route on the `Settings` page when the secondary gateway cannot be reached.
+To undo the change, for example before returning a laptop, press `Remove` next to `Network Route`.
 The route is only needed for the secondary gateway; measuring with a single gateway works without it.
 
 *Limits and rules.*
@@ -631,7 +643,7 @@ You can name the calibration run on the top right to access the results in the d
 ![Calibrate tab with the C1 to C4 signals selected and the Calibrate button still disabled before the run](./README_figures/CalibrationTab.png)
 
 2. When you are ready, you can start the calibration by pressing the `Start` button.
-After pressing the `Start` button, the gateway and sensor icons turn to <span style="color:green">green</span> and `Start` button turns to `Stop` button.
+After pressing the `Start` button, the green `Start` button turns to a red `Stop` button.
 The live plots will be shown during the calibration with the calibration variables (accelerations). 
 It is important to rotate the shaft in the speed range that you want to measure.
 The best calibration procedure is to increase the speed step by step until the maximum speed and then decrease it step by step to median.
@@ -644,12 +656,13 @@ This may take several seconds depending on the measurement duration.
 After the calibration, both the `C1` to `C4` channels recorded during the run (in `calibrationPeripheral[nr]_[date/time].h5` or `.csv` file) and the calibration results (in `Peripheral[nr]_[date/time].h5` or `.csv` file) are saved in the selected data folder.
 If you selected `CSV (.csv)` in the `Advanced Settings`, the recorded channels are exported to CSV directly after the run, so they are already on disk while the calibration is still being computed.
 
-When the calibration is finished, the velocity is plotted automatically, so you can judge the result right away without selecting it yourself.
-You can see the other calibration results in the plots by selecting the desired signals on the signal selection panel on the left.
+When the calibration is finished, the signals that are ticked on the signal selection panel on the left are drawn together in one plot. If no signal is ticked, `Vel` is ticked for you, so you can judge the result right away without selecting it yourself.
+You can tick and untick any of `C1` to `C4`, `Angle`, `Vel` and `Acc` to compare them in the same plot. The y-axis shows their unit, or no label when they have different units.
 Now, you can use the calibrated sensor for measurements.
 If you start a measurement with `Angle`, `Vel` or `Acc` selected for a sensor that has not been calibrated yet, the software stops the run and asks you to calibrate first, see the [FAQs](#calibration-and-nulling).
 
 4. If the calibration could not determine reliable calibration constants, you are notified with an `Unsuccessful calibration` message.
+The status bar then shows `Calibration failed.` in red, and it stays red until you press `Calibrate` or `Start` again.
 
 ![Unsuccessful calibration dialog reading Calibration results are off. Please send an email to info@forcebit.eu for an explanation.](./README_figures/CalibrationFailed.png)
 
@@ -755,7 +768,7 @@ The bar above the list shows how much of the storage that the gateway keeps for 
 
 ![Retrieval page with Gateway00016 connected: the storage bar, the list of stored runs with their date, size, sensors and gateways, and the Data Folder, Delete and Retrieve buttons](./README_figures/Retrieval.png)
 
-4. Select the runs you want to copy by pressing `Click to Select` next to them; the button turns green and reads `Selected`. Press it again to deselect the run. Choose the `Data Folder` the runs are copied to (default `[installation_path]\data`).
+4. Select the runs you want to copy by pressing `Select` next to them; the button turns green and reads `Selected`. Press it again to deselect the run. Choose the `Data Folder` the runs are copied to (default `[installation_path]\data`).
 5. Press `Retrieve`. A progress bar appears below the list, and the status bar shows which run is copied from which gateway to which folder. When it is done, the status bar shows how many runs were retrieved and where. If a folder with the same run name already exists, the copy gets a `_1`, `_2`, ... suffix.
 A retrieved run is processed the same way as the results of a live measurement:
    * the `time` column of every sensor starts at the common start of the run, so the sensors (also of both gateways) line up,
@@ -771,7 +784,7 @@ A retrieved run is processed the same way as the results of a live measurement:
 2. When the primary gateway is a PTP master, it looks for the secondary gateway on its Ethernet cable by itself, and the status bar shows `Gateway connected. Looking for a secondary gateway on its Ethernet...`. You do not have to press a button or change the Wi-Fi of your PC.
    * When the secondary gateway is connected, the status bar shows `Secondary Gateway[nr] connected. Press Load Results: ...`.
    * When there is no secondary gateway on the Ethernet cable, the status bar shows `Gateway connected. Press Load Results.` and only the primary gateway is used.
-   * When the secondary gateway is found but cannot be connected, the status bar tells you so in red, and only the primary gateway's part of the runs can be retrieved. If your PC does not have the Forcebit network route yet, the message asks you to run `router setup\AddForcebitRoute.bat` as administrator, see [Preparing your PC](#preparing-your-pc-one-time-only). After fixing the problem, connect the primary gateway again.
+   * When the secondary gateway is found but cannot be connected, the status bar tells you so in red, and only the primary gateway's part of the runs can be retrieved. If your PC does not have the Forcebit network route yet, the message asks you to press `Add` next to `Network Route` on the `Settings` page, see [Preparing your PC](#preparing-your-pc-one-time-only). After fixing the problem, connect the primary gateway again.
 3. Press `Load Results` on the primary gateway's page. The `Gateways` column shows which gateways hold a part of each run, and the `Sensors` column lists the sensors of both gateways.
 In the example below, `dots_cantilever` was measured with `Dot500016` on `Gateway 100016` and `Dot500017` on `Gateway 100017`, and is selected.
 
@@ -794,10 +807,55 @@ The secondary gateway's own page lists the runs stored on that gateway, and retr
 * The two parts of a run are matched by their run name and start time. If the secondary gateway is still measuring or does not answer, only the primary gateway's part is listed.
 * A retrieved run folder contains the result files of every sensor and the `measurement.log` of the run. For a two-gateway run, each gateway's log is kept as `measurement_Gateway_[nr].log`.
 
-## 2. How to run a measurement with BAT files 
+### 1.7 Analysis
 
-### 2.1 Measurement 
-Using the BAT file is a quick way to perform a measurement without using the GUI.
+With the `Analysis` page you can look at the results of finished runs on your PC and compare runs with each other in one plot.
+It only reads files, so it needs no gateway and no sensors.
+
+1. In the Main Menu, choose `Analysis`.
+2. Press `Open Files` to open one or more measurement files (`.h5` or `.csv`), or `Open Run Folders` to open whole run folders with all their sensor files. In the folder dialog you can select several folders with `Ctrl` or `Shift`. Both dialogs start in `[installation_path]\data`.
+3. The `Signals to plot` list on the left groups the signals by run and by sensor. Press the name of a run to fold or unfold its sensors.
+4. Tick the signals you want to see. All ticked signals are drawn in the same plot, and the color next to a signal shows the color of its curve. When you open several runs, the legend names the run and the sensor of each curve.
+   * When you open the first file, its first 3 signals are ticked.
+   * When you open more runs, the same kinds of signals are ticked in them, e.g. `Az` of a Dot, so you can compare the runs straight away.
+5. Opening more files or folders adds them to what is shown. Opening a file that is already shown loads it again.
+6. Press `Remove` next to a run to take it out of the plot, or `Clear all` to start over.
+
+The status bar shows how many runs, sensor recordings and signals are shown, and names the files that could not be opened.
+The x-axis is the `time` column of each file. Only result files written by this software can be opened.
+The y-axis shows the unit of the ticked signals, or no label when they have different units.
+Very long recordings are drawn with their peaks preserved, so the plot stays fast.
+Like the live plots, the plot has a toolbar with which you can zoom in, pan and save the figure as an image file.
+
+### 1.8 Settings (Gateway and Network)
+
+The `Settings` page (`Gateway & Network`) collects the tools for your gateway and for the network of your PC.
+It is not part of a measurement: the settings of the sensors are in the `Settings` tab of the Measurement and Calibration Windows.
+
+1. Connect your PC to the `forcebit[ID]-gw` Wi-Fi of your gateway.
+2. In the Main Menu, choose `Settings`. The software looks for the gateway file that belongs to the connected gateway in `[installation_path]\SensorAndGatewayFiles` and shows its name above the buttons, e.g. `Gateway00016`.
+3. Press the button of the action you need. One action runs at a time.
+
+![Settings page with the actions Connectivity Test, Update Gateway, Migrate Gateway, Network Route and Wi-Fi Power Management on the left and the Output box on the right](./README_figures/SettingsWindow.png)
+
+| Action | Button | What it does |
+|---|---|---|
+| Connectivity Test | `Run test` | Measures the latency and the signal strength to the gateway for 15 seconds, see [Connectivity Test](#connectivity-test) |
+| Update Gateway | `Update` | Installs the gateway software of this package on the gateway and confirms the installed version, see [Updating the gateway software](#updating-the-gateway-software) |
+| Migrate Gateway | `Migrate` | Upgrades a gateway delivered before version 2.0.0, see [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2) |
+| Network Route | `Add` / `Remove` | Adds or removes the network route that your PC needs for a secondary gateway, see [Preparing your PC](#preparing-your-pc-one-time-only) |
+| Wi-Fi Power Management | `Apply` / `Restore` | Sets the Wi-Fi adapter to maximum performance, or puts your original Windows settings back, see [Wi-Fi power fix](#wifi-power-fix) |
+
+* The `Output` box shows the progress of the action. The line below it shows the result, in red when the action failed.
+* `Cancel` stops a running connectivity test, update or migration. A migration cannot be cancelled anymore once the installation on the gateway has started.
+* `Network Route` and `Wi-Fi Power Management` change Windows settings, so Windows asks for permission first. If you refuse, nothing is changed. They need no gateway.
+* When `No matching gateway file` is shown, `Run test` and `Update` are disabled. Check that your PC is on the gateway Wi-Fi and that the gateway file is in `[installation_path]\SensorAndGatewayFiles`, then go back with `Menu` and open the page again.
+
+## 2. How to run a measurement with BAT files
+
+### 2.1 Measurement
+
+Using the BAT file is a quick way to perform a measurement without using the GUI and without writing a script: you select the sensors and the measurement settings in two text files and double-click `clickRun.bat`.
 
 1. Turn on your gateway by plugging it into a power source.
 2. Check out the number written on your gateway, e.g. `GATEWAY 100007`. Then, 7 is the ID of your gateway.
@@ -937,7 +995,7 @@ Set them once in the GUI (`show more` and [Nulling](#13-nulling)) and the BAT fi
   * **diameter:** the shaft diameter in mm as an `int`, used by Accbit and Telbit. The default is 48 mm. Set it to your shaft, otherwise the rotational results are wrong.
   * **timeWindow:** the width of the live plot in s as an `int`.
   * **downsampling:** plots every n-th sample instead of every sample, as an `int`. Increase it if the live plots stutter.
-  * **logging:** `true` or `false` (default). With `logging = true`, the program starts the run and then lets the gateways measure and record it on their own: nothing is streamed to your PC or plotted. Retrieve the results from the [Retrieval](#16-retrieval) page after the run has ended. This is the BAT file equivalent of [Stop streaming](#15-measuring-without-the-pc-stop-streaming).
+  * **logging:** `true` or `false` (default). With `logging = true`, the program starts the run and then lets the gateways measure and record it on their own: nothing is streamed to your PC or plotted. Retrieve the results from the [Retrieval](#16-retrieval) page after the run has ended. This is the equivalent of [Stop streaming](#15-measuring-without-the-pc-stop-streaming).
 
 **Note:** The 48 kHz aggregate sampling rate limit per gateway also applies here, see [General info](#general-info). Unlike the GUI, the BAT files do not warn you when you exceed it.
 
@@ -947,30 +1005,7 @@ Set them once in the GUI (`show more` and [Nulling](#13-nulling)) and the BAT fi
 You can also split your measurement into several pieces by setting the number of loops and measurement time per loop in `measurement_settings.txt`.
 
 
-3. When the user is ready, please press any key to start the measurement on the main command prompt. By pressing the button, the measurement will start and a live plot will pop up for each sensor.
-
-### 2.2 Calibration
-
-The calibration is done in a similar fashion with measurement with `clickCalibrate.bat` file. 
-
-* You can set the calibration time with `measurementTime` in `measurement_settings.txt`, e.g. `00:05:00` for 5 minutes. It is advised to set the calibration time at least 3-5 min for a good calibration.
-* The rest of the settings are taken by default:
-  * **frequency:** 8000 Hz
-  * **ARange:** 16 g
-  * **txPower:** 0 dB
-
-* You can select only one Accbit or Telbit for calibration at a time in `gateway_and_sensor_selection.txt`.
-* The signals to be measured are fixed for calibration. You cannot change them in `gateway_and_sensor_selection.txt`. Therefore, just write the sensor file name without any signal selection.
-
-Example:
-```
-Gateway00001
-Accbit400001 
-```
-
-* After measurement settings and sensor selection is done, please double-click on `clickCalibrate.bat`. A command prompt will pop-up. The program will connect to the gateway, the gateway will scan for the selected sensor and connect to it if it is in range and charged.
-* When the user is ready, please press any key to start the calibration on the command prompt. By pressing the button, the calibration measurement will start and a live plot will pop up for the sensor.
-* After the calibration measurement is completed, calibration procedure starts automatically. And at the end of the calibration, the states (angle, velocity and acceleration) will be displayed in the plot.
+3. When the user is ready, please press `Enter` to start the measurement on the command prompt. By pressing the button, the measurement will start and a live plot will pop up for each sensor.
 
 ## 3. How to integrate Python script into your application
 
@@ -1329,36 +1364,53 @@ Please make sure that the path you extracted does not include special characters
 </details>
 
 <details>
-<summary><b>Q:</b> My gateway was delivered before version 2.0.0. Can I use it with this version?</summary>
+<summary><b>Q:</b> Where are the other <code>click....bat</code> files of the earlier versions?</summary>
 
-**Answer:** Yes, after a one-time upgrade with `GatewayMigrate.bat`. `UpdateGateway.bat` cannot do this, because it only replaces the gateway software, while version 2 also needs new packages and services on the gateway.
+**Answer:** They are removed. Everything they did is now available in the GUI, which you start with `ForcebitApp.bat`. `clickRun.bat` and `clickRunNOPLOT.bat` stay for measurements with the text files, see [2. How to run a measurement with BAT files](#2-how-to-run-a-measurement-with-bat-files).
 
-**Steps:**
-1. Contact us for the files of the `[installation_path]\migration` folder.
-2. Create the gateway file with `migration\CreateGatewayFile.bat`, if you did not receive a version 2 gateway file.
-3. Connect your PC to the gateway Wi-Fi, plug the gateway's Ethernet port into a router with internet access and double-click `GatewayMigrate.bat`.
+| Removed file | Use instead |
+|---|---|
+| `MainGUI.bat` | `ForcebitApp.bat` |
+| `clickCalibrate.bat`, `clickCalibrationRunAccbit.bat`, `clickCalibrationRunTelbit.bat` | `Calibration` in the Main Menu |
+| `clickNulling.bat` | The `Nulling` button in the `Measure` tab |
+| `clickRetrieve.bat` | `Retrieval` in the Main Menu |
 
-**See also:** [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat)
+**See also:** [1. How to run a measurement with GUI](#1-how-to-run-a-measurement-with-gui), [2. How to run a measurement with BAT files](#2-how-to-run-a-measurement-with-bat-files)
 
 </details>
 
 <details>
-<summary><b>Q:</b> <code>GatewayMigrate.bat</code> stops with an error.</summary>
+<summary><b>Q:</b> My gateway was delivered before version 2.0.0. Can I use it with this version?</summary>
 
-**Answer:** The console window names the step that failed.
+**Answer:** Yes, after a one-time upgrade with the `Migrate` button on the [Settings](#18-settings-gateway-and-network) page. `Update` cannot do this, because it only replaces the gateway software, while version 2 also needs new packages and services on the gateway.
+
+**Steps:**
+1. Contact us for the files of the `[installation_path]\migration` folder.
+2. Create the gateway file with `migration\CreateGatewayFile.bat`, if you did not receive a version 2 gateway file.
+3. Connect your PC to the gateway Wi-Fi, plug the gateway's Ethernet port into a router with internet access and press `Migrate` on the `Settings` page.
+
+**See also:** [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2)
+
+</details>
+
+<details>
+<summary><b>Q:</b> The gateway migration (<code>Migrate</code>) stops with an error.</summary>
+
+**Answer:** The status line of the `Settings` page names the step that failed.
 
 | Message | What to do |
 |---|---|
-| `ssh.exe not found` | Enable the Windows optional feature `OpenSSH Client` (Settings → Apps → Optional features) |
+| `ssh or scp not found` | Enable the Windows optional feature `OpenSSH Client` (Settings → Apps → Optional features) |
 | `SSH key not found` | The `migration` folder is incomplete. Copy the files we sent you into `[installation_path]\migration` |
-| `could not prepare the gateway` | Your PC is not on the gateway Wi-Fi. Reconnect to `forcebit[ID]-gw` and run it again |
+| `Could not reach and prepare the gateway` | Your PC is not on the gateway Wi-Fi. Reconnect to `forcebit[ID]-gw` and run it again |
 | `Gateway[nr].txt not found in SensorAndGatewayFiles` | Create the gateway file with `migration\CreateGatewayFile.bat` |
 | `outdated gateway file` or `no PTP role row` | Replace the gateway file with one made by `migration\CreateGatewayFile.bat` |
-| `MIGRATION FAILED` | Check that the gateway's Ethernet port is plugged into a router with internet access, and run it again |
+| `Migration failed` | Check that the gateway's Ethernet port is plugged into a router with internet access, and run it again |
+| `The migration finished, but the gateway did not come back` | Reconnect your PC to the gateway Wi-Fi and run the [Connectivity Test](#connectivity-test) |
 
-It is safe to run the migration again on the same gateway. If it keeps failing, contact us with the output of the console window.
+It is safe to run the migration again on the same gateway. If it keeps failing, contact us with the text of the `Output` box.
 
-**See also:** [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2-gatewaymigratebat)
+**See also:** [Upgrading an older gateway to version 2](#upgrading-an-older-gateway-to-version-2)
 
 </details>
 ### Gateway and Sensor Connection
@@ -1376,6 +1428,21 @@ It is safe to run the migration again on the same gateway. If it keeps failing, 
 5. Run the [Connectivity Test](#connectivity-test) to confirm that the link works before you continue.
 
 **See also:** [Connectivity Test](#connectivity-test)
+
+</details>
+
+<details>
+<summary><b>Q:</b> The <code>Settings</code> page shows <code>No matching gateway file</code>, and <code>Run test</code> and <code>Update</code> are greyed out.</summary>
+
+**Answer:** The software found no gateway file that belongs to the gateway your PC is connected to. These two actions need to know the gateway. `Migrate`, `Network Route` and `Wi-Fi Power Management` stay available.
+
+**Steps:**
+1. Check that your PC is connected to the `forcebit[ID]-gw` Wi-Fi of the gateway.
+2. Check that the file of this gateway, e.g. `Gateway00007.txt` for `GATEWAY 100007`, is in `[installation_path]\SensorAndGatewayFiles`.
+3. Go back with `Menu` and open the `Settings` page again.
+4. If your gateway is still not recognized, contact us with the name of the Wi-Fi network your PC is connected to and the names of the files in `SensorAndGatewayFiles`.
+
+**See also:** [1.8 Settings](#18-settings-gateway-and-network)
 
 </details>
 
@@ -1423,13 +1490,14 @@ It is safe to run the migration again on the same gateway. If it keeps failing, 
 <details>
 <summary><b>Q:</b> I get <code>Connection Lost - Gateway connection lost. Returning to connection page.</code></summary>
 
-**Answer:** The software continuously checks the PC-gateway connection and returns to the `Connect` tab as soon as the gateway stops answering. This is a Wi-Fi connection problem, not a sensor problem.
+**Answer:** The software continuously checks the PC-gateway connection and returns to the `Connect` tab as soon as the gateway stops answering. Your PC left the gateway Wi-Fi or the gateway lost power; it is not a sensor problem.
 
 **Steps:**
-1. Reconnect your PC to the `forcebit[ID]-gw` Wi-Fi.
+1. Check that the gateway is powered and reconnect your PC to the `forcebit[ID]-gw` Wi-Fi.
 2. Make sure Windows does not switch back to another known network automatically. Disable the automatic connection of your office/home Wi-Fi while measuring.
 3. Set your PC to at least the balanced energy mode and plug it in — power saving can switch off the Wi-Fi adapter.
 4. Run the [Connectivity Test](#connectivity-test) before the next measurement.
+5. In the `Connect` tab, the gateway area shows `Drop Primary Gateway File Here` again. Drop the gateway file there, then scan and connect the sensors again.
 
 </details>
 
@@ -1497,7 +1565,7 @@ It is safe to run the migration again on the same gateway. If it keeps failing, 
 2. Check that the gateway file of the secondary gateway is in `[installation_path]\SensorAndGatewayFiles`, or drop it on the `Drop Secondary Gateway File Here` area.
 3. Check that the Forcebit network route is installed, see [Preparing your PC](#preparing-your-pc-one-time-only). Without it, the GUI warns `Gateway Network Route Missing`.
 
-On the Retrieval page, there is no `Add Gateway` button: a master gateway looks for the secondary gateway on its Ethernet cable by itself as soon as it is connected, and you cannot drop the secondary gateway file there. If it is found but cannot be connected, the status bar shows `The secondary gateway could not be connected: only the master's part of the runs can be retrieved. ...`, or, without the network route, asks you to run `router setup\AddForcebitRoute.bat` as administrator. Check steps 1 and 3, then connect the primary gateway again.
+On the Retrieval page, there is no `Add Gateway` button: a master gateway looks for the secondary gateway on its Ethernet cable by itself as soon as it is connected, and you cannot drop the secondary gateway file there. If it is found but cannot be connected, the status bar shows `The secondary gateway could not be connected: only the master's part of the runs can be retrieved. ...`, or, without the network route, asks you to press `Add` next to `Network Route` on the `Settings` page. Check steps 1 and 3, then connect the primary gateway again.
 
 **See also:** [1.1 Measurement](#11-measurement), [1.6 Retrieval](#retrieving-two-gateway-runs)
 
@@ -1542,7 +1610,8 @@ For example, one Dot at 16 kHz with `Ax`, `Ay`, `Az` already uses 3 × 16 = 48 k
 <details>
 <summary><b>Q:</b> I get <code>Sampling Rate Too High</code> although the rate is offered in the drop-down list.</summary>
 
-**Answer:** The maximum rate depends on the signals you selected, and the software blocks the run instead of delivering channels the sensor cannot sample:
+**Answer:** The maximum rate depends on the signals you selected, and the software blocks the run instead of delivering channels the sensor cannot sample.
+For Accbits, Telbits and Forcebits, the `Frequency` drop-down already leaves out the rates that the ticked signals do not allow, see [1.1 Measurement](#11-measurement) step 7. For the other combinations, the limits are:
 
 | Selected signals | Maximum sampling rate |
 |---|---|
@@ -1573,16 +1642,22 @@ If you only need raw accelerations, deselect `Angle`/`Vel`/`Acc` and select the 
 </details>
 
 <details>
-<summary><b>Q:</b> A <code>Warning (ADC Clipping)</code> box pops up during the measurement, e.g. <code>Sensor 3: Mz is clipping above 4095.</code></summary>
+<summary><b>Q:</b> A signal in the <code>Signals to plot</code> panel turns dark red or orange during the measurement.</summary>
 
-**Answer:** The 12-bit ADC of a Telbit/Forcebit channel has reached the end of its range (0 or 4095), or is within the final 5% of it. The samples of that channel are cut off and therefore not usable. The message lists the channels that are in trouble *at that moment*; a channel that recovers disappears from the box by itself.
+**Answer:** That signal is clipping: it has reached the end of its measuring range, or is within the final 5% of it. Samples beyond the range are cut off and therefore not usable. The colour shows the state *at that moment*; it disappears by itself when the signal recovers.
+
+| Signal | Colour | Meaning |
+|---|---|---|
+| Accelerations, `V1`–`V5`, `Temp`, `Mx`, `My`, `Mz` | Dark red | This channel is clipping or close to it |
+| `Angle`, `Vel`, `Acc` | Orange | One of the acceleration channels they are computed from is overloaded |
+| `Angle`, `Vel`, `Acc` | Dark red | Two or more of these acceleration channels are overloaded |
 
 **Steps:**
-1. Press `Nulling` and correct the offset of the affected channel so that the signal is centred again.
-2. If the signal is too large for the range, lower the ADC gain of that channel (5 is the widest range, 1 the most sensitive).
+1. For an acceleration, or for `Angle`, `Vel` and `Acc`: select a higher `Range [g]` for that sensor in the `Settings` tab.
+2. For a strain or temperature channel of a Telbit or Forcebit: press `Nulling` and correct the offset of the channel so that the signal is centred again. If the signal is too large for the range, lower the ADC gain of that channel (5 is the widest range, 1 the most sensitive).
 3. Restart the measurement, since the clipped part of the recorded data cannot be recovered.
 
-The box is non-modal, so the live plots and the `Stop` button stay usable while it is open.
+The clipping channels are also listed in the `measurement.log` file of the run.
 
 **See also:** [1.3 Nulling](#13-nulling)
 
@@ -1676,9 +1751,9 @@ You do not have to calibrate the sensor again to change it: in the Measurement W
 </details>
 
 <details>
-<summary><b>Q:</b> I get <code>Invalid Selection - Only one sensor allowed in calibration mode</code>.</summary>
+<summary><b>Q:</b> Why can I select only one sensor in the Calibration Window?</summary>
 
-**Answer:** Calibration is performed for one sensor at a time, because the procedure depends on how that specific sensor is mounted on the shaft. Deselect the other sensors and calibrate them one after the other.
+**Answer:** Calibration is performed for one sensor at a time, because the procedure depends on how that specific sensor is mounted on the shaft. When you select another sensor, the previous one is deselected automatically. Calibrate your sensors one after the other.
 
 **See also:** [1.2 Calibration](#12-calibration)
 
@@ -1687,7 +1762,11 @@ You do not have to calibrate the sensor again to change it: in the Measurement W
 <details>
 <summary><b>Q:</b> The <code>Nulling</code> button is greyed out.</summary>
 
-**Answer:** Nulling is only possible when exactly **one** Telbit or Forcebit is connected. If you have several load sensors connected, or the connected sensors are Dots or Accbits, the button stays disabled. Go back to the `Connect` tab and connect only the load sensor you want to null.
+**Answer:** Nulling is only possible when exactly **one** sensor is connected, it is a Telbit or Forcebit, and at least one of its strain or temperature signals is ticked in the `Settings` tab.
+
+**Steps:**
+1. If more sensors are connected, go back to the `Connect` tab and connect only the load sensor you want to null.
+2. In the `Settings` tab, tick the channels you want to null, e.g. `V2` for a Telbit or `Mz` for a Forcebit, and press `Next`.
 
 **See also:** [1.3 Nulling](#13-nulling)
 
@@ -1821,7 +1900,7 @@ A comma cannot be used as delimiter and as decimal separator at the same time, s
 <details>
 <summary><b>Q:</b> Do I have to retrieve every run from the Retrieval page?</summary>
 
-**Answer:** No. After a normal measurement, your PC downloads the finished results into your data folder by itself. You only need the Retrieval page for runs that your PC did not receive: after `Stop streaming`, after a measurement with `logging = true` in the BAT files, after your PC lost the connection, or for an older run whose folder you deleted on your PC.
+**Answer:** No. After a normal measurement, your PC downloads the finished results into your data folder by itself. You only need the Retrieval page for runs that your PC did not receive: after `Stop streaming`, after a measurement with `logging = true` in `measurement_settings.txt`, after your PC lost the connection, or for an older run whose folder you deleted on your PC.
 
 **See also:** [1.6 Retrieval](#16-retrieval)
 
@@ -1901,30 +1980,18 @@ A comma cannot be used as delimiter and as decimal separator at the same time, s
 </details>
 
 <details>
-<summary><b>Q:</b> The status bar shows <code>Gateway disconnected.</code> and the gateway field asks me to drop the gateway file again.</summary>
-
-**Answer:** The connection to the gateway was lost, for example because the PC left the gateway Wi-Fi or the gateway lost power. The software resets the gateway field so that you can reconnect.
-
-**Steps:**
-1. Check that the gateway is powered and that your PC is connected to the gateway Wi-Fi.
-2. Drop the gateway file on the gateway field again.
-3. Scan and connect to the sensors again.
-
-</details>
-
-<details>
 <summary><b>Q:</b> The live plots stutter, or the GUI becomes slow during a long measurement.</summary>
 
 **Answer:** Live plotting has to keep up with the incoming data stream, which becomes demanding at high sampling rates, with many sensors, or with many displayed signals.
 
 **Steps:**
-1. Display fewer signals: deselect signals in the signal panel on the left of each plot, or reduce the number of plots.
+1. Display fewer signals: untick signals in the `Signals to plot` panel, for each plot with the `Plot` buttons above it, or reduce the number of plots.
 2. Make sure your PC is plugged in and not in power saving mode.
-3. For long measurements with the BAT workflow, use `clickRunNOPLOT.bat` to run without live plotting, or split the measurement into several loops in `measurement_settings.txt`.
+3. For long measurements in the GUI, untick all signals of all plots. With the BAT files, use `clickRunNOPLOT.bat` to measure without live plotting, or split the measurement into several loops in `measurement_settings.txt`.
 
 The plotting only affects the display — the data is recorded regardless of what is shown.
 
-**See also:** [2.1 Measurement](#21-measurement)
+**See also:** [2. How to run a measurement with BAT files](#2-how-to-run-a-measurement-with-bat-files)
 
 </details>
 
